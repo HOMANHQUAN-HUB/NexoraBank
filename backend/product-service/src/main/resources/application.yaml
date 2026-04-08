@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: NexoraBank Product Service
+
+  profiles:
+    active: dev
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 6000
+      repositories:
+        enabled: false
+
+app:
+  cors:
+    allowed-origins:
+      - "http://localhost:5173"
+      - "https://your-frontend.com"
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+    allowed-headers:
+      - "Authorization"
+      - "Content-Type"
+      - "X-Requested-With"
+      - "X-Request-ID"
+      - "Accept"
+    max-age: 3600
+
+  security:
+    public-urls:
+      - "/api/v1/auth/login"
+      - "/api/v1/auth/register/**"
+      - "/api/v1/purchase/**"
+      - "/api/v1/discount/**"
+      - "/swagger-ui/**"
+      - "/v3/api-docs/**"
+    protected-urls:
+      - "/api/v1/auth/logout"
+
+async:
+  executor:
+    core-pool-size: 5
+    max-pool-size: 10
+    queue-capacity: 100
+    thread-name-prefix: "Async-Email-"
+    keep-alive-seconds: 60
+    allow-core-thread-timeout: true
+    await-termination-seconds: 60
+
+jwt:
+  expiration: 8640000 # 1 day
+  refresh-expiration: 90000 # 15 minutes
+
+gateway:
+  secret: ${GATEWAY_SECRET:SETME}
+
+rate-limit:
+  capacity: 5
+  refill-duration-seconds: 60
+  max-cache-size: 10000
+  cache-entry-ttl-minutes: 10
+  idle-reset-minutes: 10
+
+cache:
+  ttl:
+    default-minutes: 15
+    all-sims-minutes: 30
+    sim-by-id-minutes: 15
+
+server:
+  port: 8082

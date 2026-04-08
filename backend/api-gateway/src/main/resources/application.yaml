@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: NexoraBank API Gateway
+
+  profiles:
+    active: dev
+
+  main:
+    web-application-type: reactive
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 6000
+      repositories:
+        enabled: false
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/auth/**
+
+            - id: product-service-sim
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/v1/sim/**
+
+            - id: product-service-discount
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/v1/discount/**
+
+            - id: transaction-service
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/v1/purchase/**
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "https://your-frontend.com"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "Authorization"
+              - "Content-Type"
+              - "X-Requested-With"
+              - "X-Request-ID"
+              - "Accept"
+            maxAge: 3600
+
+gateway:
+  secret: ${GATEWAY_SECRET:SETME}
+
+jwt:
+  expiration: 8640000
+  refresh-expiration: 90000
+
+server:
+  port: 8080

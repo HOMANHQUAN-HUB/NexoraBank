@@ -1,0 +1,12 @@
+package com.nexora.bank.transaction_service.common.constants.messaging;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public class MessageQueueConstants {
+
+    public static final String ORDER_EXCHANGE = "order.exchange";
+    public static final String ORDER_QUEUE = "order.queue";
+    public static final String ORDER_ROUTING_KEY = "order.created";
+}
