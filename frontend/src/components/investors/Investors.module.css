@@ -1,0 +1,606 @@
+body {
+  font-family: "Inter", "Roboto", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Layout ───────────────────────────────────────────────────── */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f2f3f5;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+/* ── Header bar ───────────────────────────────────────────────── */
+.header {
+  background: #0b1020;
+  padding: 0 40px;
+  padding-top: 16px;
+  padding-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.breadcrumb {
+  font-size: 13px;
+  color: #9aa0b0;
+  margin-bottom: 12px;
+}
+
+.breadcrumb a {
+  color: #9aa0b0;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: #fff;
+}
+
+.breadcrumb span {
+  color: #fff;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pageTitle {
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+.btnAddNew {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1.5px solid #fff;
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btnAddNew:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Content area ─────────────────────────────────────────────── */
+.content {
+  padding: 24px 40px 40px;
+  flex: 1;
+}
+
+/* ── Card ─────────────────────────────────────────────────────── */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #e4e6ea;
+  overflow: hidden;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0b1020;
+}
+
+.chevron {
+  color: #6b7280;
+}
+
+/* ── Search criteria body ─────────────────────────────────────── */
+.criteriaBody {
+  padding: 0 24px 20px;
+  border-top: 1px solid #e4e6ea;
+}
+
+.criteriaGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px 24px;
+  margin-top: 16px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.required {
+  color: #e53e3e;
+}
+
+.input {
+  height: 38px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #0b1020;
+  outline: none;
+  background: #fff;
+  transition: border-color 0.15s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: #0b1020;
+}
+
+/* ── Select ───────────────────────────────────────────────────── */
+.selectWrap {
+  position: relative;
+}
+
+.select {
+  appearance: none;
+  height: 38px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0 36px 0 12px;
+  font-size: 14px;
+  color: #0b1020;
+  background: #fff;
+  width: 100%;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.select:focus {
+  border-color: #0b1020;
+}
+
+.selectPlaceholder {
+  color: #9aa0b0;
+}
+
+.selectChevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #6b7280;
+}
+
+/* ── Date range ───────────────────────────────────────────────── */
+.dateRange {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dateInputWrap {
+  position: relative;
+  flex: 1;
+}
+
+.dateInputWrap .input {
+  padding-right: 32px;
+}
+
+.calIcon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9aa0b0;
+  pointer-events: none;
+}
+
+.dateTo {
+  font-size: 13px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+/* ── Checkbox ─────────────────────────────────────────────────── */
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #374151;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #0b1020;
+  cursor: pointer;
+}
+
+/* ── Criteria actions ─────────────────────────────────────────── */
+.criteriaActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btnOutline {
+  height: 36px;
+  padding: 0 20px;
+  border: 1.5px solid #0b1020;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0b1020;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btnOutline:hover {
+  background: #f2f3f5;
+}
+
+.btnPrimary {
+  height: 36px;
+  padding: 0 20px;
+  background: #0b1020;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.btnPrimary:hover {
+  opacity: 0.85;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Table wrapper ────────────────────────────────────────────── */
+.tableWrapper {
+  padding: 0 0 8px;
+}
+
+.exportRow {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 20px 4px;
+  min-height: 32px;
+}
+
+.exportLink {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+}
+
+.exportLink:hover {
+  text-decoration: underline;
+}
+
+.exportLink:disabled {
+  color: #9aa0b0;
+  cursor: default;
+  text-decoration: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table thead tr {
+  background: #f9fafb;
+  border-top: 1px solid #e4e6ea;
+  border-bottom: 1px solid #e4e6ea;
+}
+
+.table th {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tableRow {
+  border-bottom: 1px solid #f0f1f3;
+  transition: background 0.1s;
+}
+
+.tableRow:hover {
+  background: #f9fafb;
+}
+
+.table td {
+  padding: 12px 16px;
+  color: #0b1020;
+  max-width: 220px;
+}
+
+/* ── Truncated cell ───────────────────────────────────────────── */
+.truncatedCell {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+  position: relative;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 9999;
+  background: #0b1020;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* ── Empty / loading cell ─────────────────────────────────────── */
+.emptyCell {
+  text-align: center;
+  padding: 40px 0;
+  color: #9aa0b0;
+  font-size: 14px;
+}
+
+/* ── Spinner ──────────────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e4e6ea;
+  border-top-color: #0b1020;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Status badges ────────────────────────────────────────────── */
+.badgeActive {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badgeInactive {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ── Pagination ───────────────────────────────────────────────── */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 8px;
+  font-size: 13px;
+  color: #374151;
+  flex-wrap: wrap;
+}
+
+.pageSizeSelect {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pageSizeDropdown {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 13px;
+  color: #0b1020;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pageControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.pageBtn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #374151;
+  transition: background 0.1s;
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: #f2f3f5;
+}
+
+.pageBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageInfo {
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.recordCount {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* ── Loading overlay ──────────────────────────────────────────── */
+.loadingOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loadingOverlay .spinner {
+  width: 44px;
+  height: 44px;
+  border-width: 4px;
+}
+
+/* ── Modal overlay ────────────────────────────────────────────── */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+/* ── Add New panel (right drawer style) ───────────────────────── */
+.modalPanel {
+  background: #fff;
+  width: 400px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid #e4e6ea;
+}
+
+.modalTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0b1020;
+  margin: 0;
+}
+
+.modalClose {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.modalClose:hover {
+  color: #0b1020;
+}
+
+.modalBody {
+  flex: 1;
+  padding: 24px 28px;
+}
+
+.modalFooter {
+  padding: 20px 28px;
+  border-top: 1px solid #e4e6ea;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.staticValue {
+  font-size: 14px;
+  color: #374151;
+  margin: 0;
+}
+
+/* ── Confirm dialog ───────────────────────────────────────────── */
+.confirmPanel {
+  background: #fff;
+  border-radius: 10px;
+  width: 420px;
+  padding: 32px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  margin: auto;
+}
+
+.confirmTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0b1020;
+  margin: 0 0 12px;
+}
+
+.confirmMsg {
+  font-size: 14px;
+  color: #374151;
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
