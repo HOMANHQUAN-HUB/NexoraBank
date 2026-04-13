@@ -41,26 +41,10 @@ spring:
               predicates:
                 - Path=/api/v1/purchase/**
 
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowedOrigins:
-              - "http://localhost:5173"
-              - "https://your-frontend.com"
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - PATCH
-              - DELETE
-              - OPTIONS
-            allowedHeaders:
-              - "Authorization"
-              - "Content-Type"
-              - "X-Requested-With"
-              - "X-Request-ID"
-              - "Accept"
-            maxAge: 3600
+            - id: customer-service
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/v1/customer/**
 
 gateway:
   secret: ${GATEWAY_SECRET:SETME}
@@ -68,6 +52,27 @@ gateway:
 jwt:
   expiration: 8640000
   refresh-expiration: 90000
+
+app:
+  cors:
+    allowed-origins:
+      - "http://localhost:5173"
+      - "https://your-frontend.com"
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+    allowed-headers:
+      - "Authorization"
+      - "Content-Type"
+      - "X-Requested-With"
+      - "X-Request-ID"
+      - "Accept"
+      - "X-Gateway-Secret"
+    max-age: 3600
 
 server:
   port: 8080
