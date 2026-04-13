@@ -50,7 +50,6 @@ public class User extends DateAuditable {
     @JoinColumn(name = "user_profile_id", nullable = false)
     private UserProfile userProfile;
 
-    // Manual equals() & hashCode()
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

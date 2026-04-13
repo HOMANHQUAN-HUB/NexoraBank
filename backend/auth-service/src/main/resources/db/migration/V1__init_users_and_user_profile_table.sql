@@ -1,6 +1,7 @@
 CREATE TABLE user_profiles(
     id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    full_name NVARCHAR(50) NOT NULL,
+    given_name NVARCHAR(50) NOT NULL,
+    surname NVARCHAR(50) NOT NULL,
     dob DATE NOT NULL,
     phone NVARCHAR(15) UNIQUE NOT NULL,
     address NVARCHAR(255),

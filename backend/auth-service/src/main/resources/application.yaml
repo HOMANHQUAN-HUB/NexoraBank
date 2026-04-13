@@ -27,7 +27,27 @@ spring:
       repositories:
         enabled: false
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: homanhquan1812@gmail.com
+    password: srwldxzocvqetzgu
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
 app:
+  email:
+    from-email: homanhquan1812@gmail.com
+    from-name: NexoraBank
+
   cors:
     allowed-origins:
       - "http://localhost:5173"
@@ -45,6 +65,7 @@ app:
       - "X-Requested-With"
       - "X-Request-ID"
       - "Accept"
+      - "X-Gateway-Secret"
     max-age: 3600
 
   security:
