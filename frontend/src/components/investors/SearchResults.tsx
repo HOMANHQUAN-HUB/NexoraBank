@@ -16,9 +16,10 @@ type Props = {
 };
 
 function StatusBadge({ status }: { status: string }) {
+  const isActive = status === "ACTIVE" || status === "Active";
   return (
-    <span className={status === "Active" ? styles.badgeActive : styles.badgeInactive}>
-      {status}
+    <span className={isActive ? styles.badgeActive : styles.badgeInactive}>
+      {isActive ? "Active" : "Inactive"}
     </span>
   );
 }
@@ -61,10 +62,14 @@ export default function SearchResults({
 }: Props) {
   const [exporting, setExporting] = useState(false);
 
+  // SearchResults.tsx
   const handleExport = async () => {
     setExporting(true);
-    await exportInvestorsCSV(searchParams);
-    setExporting(false);
+    try {
+      await exportInvestorsCSV(searchParams, totalElements);
+    } finally {
+      setExporting(false);
+    }
   };
 
   const start = (page - 1) * pageSize + 1;

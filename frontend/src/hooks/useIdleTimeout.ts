@@ -20,7 +20,7 @@ export function useIdleTimeout() {
     localStorage.removeItem("token");
  
     const token = localStorage.getItem("token");
-    fetch("/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    fetch("http://localhost:8080/api/v1/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
  
     navigate("/login", { replace: true });
   }, [navigate]);

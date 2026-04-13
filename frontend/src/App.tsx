@@ -3,6 +3,7 @@ import LoginPage from "./pages/LoginPage";
 import PrivateRoute from "./components/PrivateRoute";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Dashboard from "./pages/Dashboard";
+import InvestorsPage from "./pages/InvestorsPage";
  
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/dashboard" element={<PrivateRoute><Dashboard></Dashboard></PrivateRoute>} />
+        <Route path="/investors" element={<PrivateRoute><InvestorsPage></InvestorsPage></PrivateRoute>} />
       </Routes>
     </BrowserRouter>
   );

@@ -604,3 +604,27 @@ body {
   gap: 10px;
   margin-top: 24px;
 }
+
+.badgeActive {
+  background-color: #16a34a;
+  color: #ffffff;
+  padding: 3px 0;
+  width: 80px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-block;
+  text-align: center;
+}
+
+.badgeInactive {
+  background-color: #dc2626;
+  color: #ffffff;
+  padding: 3px 0;
+  width: 80px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-block;
+  text-align: center;
+}

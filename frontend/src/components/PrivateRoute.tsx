@@ -8,8 +8,8 @@ function PrivateLayout({ children }: { children: React.ReactNode }) {
 }
  
 export default function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("accessToken");  // ← đổi "token" thành "accessToken"
   if (!token) return <Navigate to="/login" replace />;
- 
+
   return <PrivateLayout>{children}</PrivateLayout>;
 }
