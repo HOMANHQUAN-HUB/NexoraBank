@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: ${DB_CONNECTION_STRING:SETME}
+    username: ${DB_USERNAME:SETME}
+    password: ${DB_PASSWORD:SETME}
+
+jwt:
+  secret: ${JWT_SECRET:SETME}
+
+logging:
+  level:
+    root: INFO
+    org.homanhquan.product-service: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.flywaydb.core: INFO
+
+app:
+  csp:
+    directives:
+      - "default-src 'self'"
+      - "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+      - "style-src 'self' 'unsafe-inline'"
+      - "img-src 'self' data: https:"
+      - "connect-src 'self' http://localhost:8080"
+      - "frame-ancestors 'none'"
+      - "object-src 'none'"

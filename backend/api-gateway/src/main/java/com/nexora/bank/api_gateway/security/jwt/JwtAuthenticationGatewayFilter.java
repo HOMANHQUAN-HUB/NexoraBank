@@ -54,6 +54,10 @@ public class JwtAuthenticationGatewayFilter implements GlobalFilter, Ordered {
 
         log.info("Gateway: {} {}", method, path);
 
+        if (HttpMethod.OPTIONS.equals(method)) {
+            return chain.filter(addGatewaySecret(exchange));
+        }
+
         // Extract token
         String jwt = resolveToken(request);
 

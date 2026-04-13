@@ -32,8 +32,11 @@ public class UserProfile extends DateAuditable {
     @Setter(AccessLevel.NONE)
     private Long id;
 
-    @Column(name = "full_name", nullable = false, length = 50)
-    private String fullName;
+    @Column(name = "given_name", nullable = false, length = 50)
+    private String givenName;
+
+    @Column(name = "surname", nullable = false, length = 50)
+    private String surname;
 
     @Column(name = "dob", nullable = false)
     private LocalDate dateOfBirth;
@@ -51,7 +54,6 @@ public class UserProfile extends DateAuditable {
     @OneToOne(mappedBy = "userProfile", fetch = FetchType.LAZY)
     private User user;
 
-    // Manual equals() & hashCode()
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -64,10 +66,11 @@ public class UserProfile extends DateAuditable {
         return getClass().hashCode();
     }
 
-    public static UserProfile of(String fullName, LocalDate dateOfBirth, String phone, String address, Gender gender) {
+    public static UserProfile of(String givenName, String surname, LocalDate dateOfBirth, String phone, String address, Gender gender) {
         UserProfile userProfile = new UserProfile();
 
-        userProfile.fullName = fullName;
+        userProfile.givenName = givenName;
+        userProfile.surname = surname;
         userProfile.dateOfBirth = dateOfBirth;
         userProfile.phone = phone;
         userProfile.address = address;

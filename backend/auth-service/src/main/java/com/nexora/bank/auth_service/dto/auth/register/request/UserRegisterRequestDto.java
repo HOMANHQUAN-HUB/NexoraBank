@@ -2,16 +2,25 @@ package com.nexora.bank.auth_service.dto.auth.register.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.nexora.bank.auth_service.enums.Gender;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
 import java.time.LocalDate;
 
 @Builder
 public record UserRegisterRequestDto(
-        @NotBlank(message = "Full name is required")
-        @Size(max = 50, message = "Full name must not exceed 50 characters")
-        String fullName,
+        @NotBlank(message = "Given name is required")
+        @Size(max = 50, message = "Given name must not exceed 50 characters")
+        String givenName,
+
+        @NotBlank(message = "Surname is required")
+        @Size(max = 50, message = "Surname must not exceed 50 characters")
+        String surname,
 
         @NotBlank(message = "Username is required")
         @Size(max = 50, message = "Username must not exceed 50 characters")

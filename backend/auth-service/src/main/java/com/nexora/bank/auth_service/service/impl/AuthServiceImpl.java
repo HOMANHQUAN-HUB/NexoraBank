@@ -9,13 +9,16 @@ import com.nexora.bank.auth_service.dto.auth.refreshToken.response.RefreshTokenR
 import com.nexora.bank.auth_service.dto.auth.register.request.UserRegisterRequestDto;
 import com.nexora.bank.auth_service.dto.auth.register.response.UserRegisterResponseDto;
 import com.nexora.bank.auth_service.entity.User;
+import com.nexora.bank.auth_service.entity.UserProfile;
 import com.nexora.bank.auth_service.enums.Action;
 import com.nexora.bank.auth_service.enums.AuditStatus;
 import com.nexora.bank.auth_service.enums.Role;
-import com.nexora.bank.auth_service.enums.UserStatus;
+import com.nexora.bank.auth_service.event.register.UserRegisteredEvent;
 import com.nexora.bank.auth_service.exception.BadRequestException;
 import com.nexora.bank.auth_service.exception.ResourceNotFoundException;
 import com.nexora.bank.auth_service.exception.UnauthorizedException;
+import com.nexora.bank.auth_service.mapper.UserMapper;
+import com.nexora.bank.auth_service.mapper.UserProfileMapper;
 import com.nexora.bank.auth_service.projection.UserProjection;
 import com.nexora.bank.auth_service.repository.UserProfileRepository;
 import com.nexora.bank.auth_service.repository.UserRepository;
@@ -26,7 +29,6 @@ import com.nexora.bank.auth_service.security.userDetails.CustomUserDetails;
 import com.nexora.bank.auth_service.service.AuditLogService;
 import com.nexora.bank.auth_service.service.AuthService;
 import com.nexora.bank.auth_service.service.helper.auth.login.AuthenticationHelper;
-import com.nexora.bank.auth_service.service.helper.auth.register.CreateCompleteUserHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -41,16 +43,17 @@ import java.time.LocalDateTime;
 @Slf4j
 public class AuthServiceImpl implements AuthService {
 
-    private final AuthenticationHelper authenticationHelper;
-    private final UserRepository userRepository;
-    private final UserProfileRepository userProfileRepository;
-    private final JwtUtil jwtUtil;
-    private final TokenBlacklistService tokenBlacklistService;
-    private final CreateCompleteUserHelper createCompleteUserHelper;
-    private final RefreshTokenService refreshTokenService;
     private final ApplicationEventPublisher applicationEventPublisher;
-    private final BCryptPasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
+    private final AuthenticationHelper authenticationHelper;
+    private final BCryptPasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+    private final RefreshTokenService refreshTokenService;
+    private final TokenBlacklistService tokenBlacklistService;
+    private final UserMapper userMapper;
+    private final UserRepository userRepository;
+    private final UserProfileMapper userProfileMapper;
+    private final UserProfileRepository userProfileRepository;
 
     private void validateUserUniqueness(UserRegisterRequestDto request) {
         if (userRepository.existsByUsername(request.username()))
@@ -60,38 +63,36 @@ public class AuthServiceImpl implements AuthService {
         if (userProfileRepository.existsByPhone(request.phone()))
             throw new BadRequestException("Phone number already exists");
     }
-    /**
-     * Flow:
-     * 1. Validates user credentials via Spring Security.
-     * 2. Retrieves user information from database.
-     * 3. Generates JWT token with user details and role.
-     * 4. Returns login response with token and user info.
-     *
-     * @param loginRequestDto
-     * @return
-     */
+
     @Override
     @Transactional
-    public LoginResponseDto login(LoginRequestDto loginRequestDto) {
-        CustomUserDetails userDetails = authenticationHelper.authenticate(loginRequestDto);
+    public LoginResponseDto login(LoginRequestDto requestDto) {
+        try {
+            CustomUserDetails userDetails = authenticationHelper.authenticate(requestDto);
 
-        LocalDateTime lastLogin = LocalDateTime.now();
-        userRepository.updateLastLoginAt(userDetails.getId(), lastLogin);
+            LocalDateTime lastLogin = LocalDateTime.now();
+            userRepository.updateLastLoginAt(userDetails.getId(), lastLogin);
 
-        String accessToken = jwtUtil.generateToken(userDetails);
-        String refreshToken = jwtUtil.generateRefreshToken(userDetails);
-        refreshTokenService.save(userDetails.getId(), refreshToken);
+            String accessToken = jwtUtil.generateToken(userDetails);
+            String refreshToken = jwtUtil.generateRefreshToken(userDetails);
+            refreshTokenService.save(userDetails.getId(), refreshToken);
 
-        auditLogService.log(Action.LOGIN, userDetails.getId(), AuditStatus.SUCCESSFUL, "User logged in successfully");
+            auditLogService.log(Action.LOGIN, userDetails.getId(), AuditStatus.SUCCESSFUL,
+                    "Logged in successfully with username: " + userDetails.getUsername());
 
-        return LoginResponseDto.builder()
-                .id(userDetails.getId())
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .username(userDetails.getUsername())
-                .role(userDetails.getRole())
-                .lastLogin(lastLogin)
-                .build();
+            return LoginResponseDto.builder()
+                    .id(userDetails.getId())
+                    .accessToken(accessToken)
+                    .refreshToken(refreshToken)
+                    .username(userDetails.getUsername())
+                    .role(userDetails.getRole())
+                    .lastLogin(lastLogin)
+                    .build();
+        } catch (Exception e) {
+            auditLogService.log(Action.LOGIN, null, AuditStatus.FAILED,
+                    "Failed to login with username: " + requestDto.username());
+            throw e;
+        }
     }
 
     @Override
@@ -104,39 +105,44 @@ public class AuthServiceImpl implements AuthService {
         refreshTokenService.delete(userId);
     }
 
-    /**
-     * Flow:
-     * 1. Validate request uniqueness (username, email, phone).
-     * 2. Create UserInfo, User, and default Cart.
-     * 3. Publish event to send welcome email after transaction commits.
-     * 4. Return response.
-     *
-     * @param request
-     * @return
-     */
     @Override
     @Transactional
-    public UserRegisterResponseDto userRegister(UserRegisterRequestDto request) {
-        validateUserUniqueness(request);
+    public UserRegisterResponseDto userRegister(UserRegisterRequestDto requestDto) {
+        try {
+            validateUserUniqueness(requestDto);
 
-        createCompleteUserHelper.createUserWithCustomerRole(request);
+            UserProfile userProfile = userProfileMapper.toEntity(requestDto);
+            userProfileRepository.save(userProfile);
 
-        /*
-        applicationEventPublisher.publishEvent(
-                new UserRegisteredEvent(request.email(), request.username())
-        );
+            log.info("User Profile with ID: {} saved successfully", userProfile.getId());
 
-         */
+            User user = userMapper.toEntity(requestDto);
+            user.setPassword(passwordEncoder.encode(requestDto.password()));
+            user.setRole(Role.CUSTOMER);
+            user.setUserProfile(userProfile);
+            userRepository.save(user);
 
-        log.info("User registered successfully: {}", request.username());
+            log.info("User with ID: {} & role {} saved successfully.", user.getId(), user.getRole());
 
-        return UserRegisterResponseDto.builder()
-                .message("User registered successfully.")
-                .username(request.username())
-                .email(request.email())
-                .role(Role.CUSTOMER)
-                .userStatus(UserStatus.ACTIVE)
-                .build();
+            auditLogService.log(Action.REGISTER, user.getId(), AuditStatus.SUCCESSFUL,
+                    "Registered account successfully for user with username: " + requestDto.username());
+
+            applicationEventPublisher.publishEvent(
+                    new UserRegisteredEvent(user.getEmail(), user.getUsername())
+            );
+
+            return UserRegisterResponseDto.builder()
+                    .message("User registered successfully.")
+                    .username(user.getUsername())
+                    .email(user.getEmail())
+                    .role(user.getRole())
+                    .userStatus(user.getUserStatus())
+                    .build();
+        } catch (Exception e) {
+            auditLogService.log(Action.REGISTER, null, AuditStatus.FAILED,
+                    "Failed to register user account with username: " + requestDto.username());
+            throw e;
+        }
     }
 
     @Override
