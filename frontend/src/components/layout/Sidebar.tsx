@@ -5,7 +5,8 @@ export default function Sidebar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const navigate = useNavigate();
  
   const logout = () => {
-    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");   
+    localStorage.removeItem("refreshToken");  
     navigate("/login", { replace: true });
   };
  

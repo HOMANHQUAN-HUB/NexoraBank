@@ -24,7 +24,7 @@ export default function MenuOverlay({ visible, onClose }: any) {
   <button
     className="menu-item"
     onClick={() => {
-      navigate("/investor/new");
+      navigate("/investors");
       onClose();
     }}
   >
