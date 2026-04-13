@@ -2,7 +2,6 @@ package com.nexora.bank.product_service.controller;
 
 import com.nexora.bank.product_service.annotations.swagger.crud.GetByIdApiResponse;
 import com.nexora.bank.product_service.dto.discount.sim.response.SimDiscountResponseDto;
-import com.nexora.bank.product_service.dto.sim.response.SimResponseDto;
 import com.nexora.bank.product_service.service.DiscountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
