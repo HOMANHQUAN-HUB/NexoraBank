@@ -1,0 +1,448 @@
+/* ── Layout ───────────────────────────────────────────────────── */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f2f3f5;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+.header {
+  background: #0b1020;
+  padding: 16px 40px 20px;
+  flex-shrink: 0;
+}
+
+.breadcrumb {
+  font-size: 13px;
+  color: #9aa0b0;
+  margin-bottom: 10px;
+}
+
+.breadcrumb a {
+  color: #9aa0b0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.breadcrumb a:hover {
+  color: #fff;
+}
+
+.breadcrumb span {
+  color: #fff;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pageTitle {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+/* Cancel button — matches Image 1: small, border, top-right */
+.btnCancel {
+  height: 32px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btnCancel:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Body ─────────────────────────────────────────────────────── */
+.body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── Stepper column ───────────────────────────────────────────── */
+.stepperCol {
+  width: 200px;
+  flex-shrink: 0;
+  background: #f2f3f5;
+  padding: 28px 20px;
+  border-right: 1px solid #e4e6ea;
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.stepItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 28px;
+  position: relative;
+}
+
+/* Vertical connector line */
+.stepItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  width: 1px;
+  height: calc(100% - 28px);
+  background: #d1d5db;
+}
+
+/* ── Step circle ──────────────────────────────────────────────── */
+.stepCircle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #c4c9d4;
+  background: #fff;
+  color: #9aa0b0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  z-index: 1;
+  transition: all 0.2s;
+}
+
+/* Active step: dark fill, white number */
+.stepActive .stepCircle {
+  border-color: #0b1020;
+  background: #0b1020;
+  color: #fff;
+}
+
+/* Done step: dark outline, checkmark */
+.stepDone .stepCircle {
+  border-color: #0b1020;
+  background: #fff;
+  color: #0b1020;
+}
+
+/* Done connector line */
+.stepItem.stepDone::after {
+  background: #0b1020;
+}
+
+/* ── Step text ────────────────────────────────────────────────── */
+.stepText {
+  padding-top: 3px;
+}
+
+.stepLabel {
+  font-size: 10px;
+  color: #9aa0b0;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 1px;
+}
+
+.stepActive .stepLabel {
+  color: #6b7280;
+}
+
+.stepTitle {
+  font-size: 13px;
+  color: #9aa0b0;
+  font-weight: 500;
+}
+
+.stepActive .stepTitle {
+  color: #0b1020;
+  font-weight: 600;
+}
+
+.stepDone .stepTitle {
+  color: #6b7280;
+}
+
+/* ── Form column ──────────────────────────────────────────────── */
+.formCol {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.formScroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px 40px;
+}
+
+/* ── Section card ─────────────────────────────────────────────── */
+.section {
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #e4e6ea;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0b1020;
+  padding: 14px 24px;
+  border-bottom: 1px solid #e4e6ea;
+}
+
+.sectionBody {
+  padding: 20px 24px 24px;
+}
+
+/* ── Grid ─────────────────────────────────────────────────────── */
+.grid3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px 24px;
+}
+
+/* ── Field ────────────────────────────────────────────────────── */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.required {
+  color: #e53e3e;
+}
+
+.input {
+  height: 38px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #0b1020;
+  outline: none;
+  background: #fff;
+  transition: border-color 0.15s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: #0b1020;
+}
+
+/* ── Search input ─────────────────────────────────────────────── */
+.searchInputWrap {
+  position: relative;
+}
+
+.searchInputWrap .input {
+  padding-right: 36px;
+}
+
+.searchIcon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9aa0b0;
+  pointer-events: none;
+}
+
+/* ── Date input ───────────────────────────────────────────────── */
+.dateInputWrap {
+  position: relative;
+}
+
+/* ── Select ───────────────────────────────────────────────────── */
+.selectWrap {
+  position: relative;
+}
+
+.select {
+  appearance: none;
+  height: 38px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0 36px 0 12px;
+  font-size: 14px;
+  color: #0b1020;
+  background: #fff;
+  width: 100%;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+
+.select:focus {
+  border-color: #0b1020;
+}
+
+.selectPlaceholder {
+  color: #9aa0b0;
+}
+
+.selectChevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #6b7280;
+}
+
+/* ── TFN ──────────────────────────────────────────────────────── */
+.tfnWrap {
+  position: relative;
+}
+
+.tfnWrap .input {
+  padding-right: 38px;
+}
+
+.tfnToggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #9aa0b0;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.tfnToggle:hover {
+  color: #374151;
+}
+
+/* ── Prefix input ─────────────────────────────────────────────── */
+.prefixInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputPrefix {
+  position: absolute;
+  left: 12px;
+  color: #6b7280;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.inputWithPrefix {
+  padding-left: 24px !important;
+}
+
+/* ── Summary ──────────────────────────────────────────────────── */
+.summaryGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f1f3;
+  gap: 16px;
+}
+
+.summaryRow:last-child {
+  border-bottom: none;
+}
+
+.summaryLabel {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+  width: 180px;
+  flex-shrink: 0;
+}
+
+.summaryValue {
+  font-size: 14px;
+  color: #0b1020;
+  flex: 1;
+  word-break: break-word;
+}
+
+.summaryEmpty {
+  color: #d1d5db;
+}
+
+/* ── Form actions ─────────────────────────────────────────────── */
+.formActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0 0;
+}
+
+.btnOutline {
+  height: 36px;
+  padding: 0 20px;
+  border: 1.5px solid #0b1020;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0b1020;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btnOutline:hover {
+  background: #f2f3f5;
+}
+
+.btnPrimary {
+  height: 36px;
+  padding: 0 24px;
+  background: #0b1020;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.btnPrimary:hover {
+  opacity: 0.85;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

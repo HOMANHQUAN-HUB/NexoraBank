@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import styles from "./Investors.module.css";
 
 type Props = {
@@ -9,11 +10,12 @@ const PRODUCT_TYPES = ["Managed Fund", "Superannuation", "Term Deposit", "Cash A
 
 export default function AddNewInvestorModal({ onClose }: Props) {
   const [productType, setProductType] = useState("");
+  const navigate = useNavigate();
 
   const handleNext = () => {
     if (!productType) return;
-    // TODO: proceed to step 2 (Details)
-    alert(`Proceeding with product type: ${productType}`);
+    onClose();
+    navigate("/investors/add", { state: { productType, investorType: "Individual" } });
   };
 
   return (
