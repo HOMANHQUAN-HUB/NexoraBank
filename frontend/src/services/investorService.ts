@@ -9,7 +9,7 @@ export async function searchInvestors(
   if (params.investorId)    query.set("investorId",   params.investorId);
   if (params.investorName)  query.set("investorName", params.investorName);
   if (params.investorStatus && params.investorStatus !== "All")
-                            query.set("status",        params.investorStatus);
+                            query.set("status",        params.investorStatus.toUpperCase());
   if (params.investorAccountId) query.set("accountId", params.investorAccountId);
   if (params.dobFrom)       query.set("dobFrom",       params.dobFrom);
   if (params.dobTo)         query.set("dobTo",         params.dobTo);
@@ -72,7 +72,7 @@ export async function exportInvestorsCSV(
     if (params.investorId)        query.set("investorId",   params.investorId);
     if (params.investorName)      query.set("investorName", params.investorName);
     if (params.investorStatus && params.investorStatus !== "All")
-                                  query.set("status",        params.investorStatus);
+                                  query.set("status",        params.investorStatus.toUpperCase());
     if (params.investorAccountId) query.set("accountId",    params.investorAccountId);
     if (params.dobFrom)           query.set("dobFrom",       params.dobFrom);
     if (params.dobTo)             query.set("dobTo",         params.dobTo);

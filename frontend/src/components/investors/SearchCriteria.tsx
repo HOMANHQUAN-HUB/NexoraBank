@@ -1,5 +1,21 @@
 import type { InvestorSearchParams } from "../../types/investor";
 import styles from "./Investors.module.css";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+
+function strToDate(s?: string): Date | null {
+  if (!s) return null;
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function dateToStr(d: Date | null): string {
+  if (!d) return "";
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`; // gửi lên backend dạng yyyy-MM-dd
+}
 
 type Props = {
   params: InvestorSearchParams;
@@ -109,25 +125,37 @@ export default function SearchCriteria({ params, onChange, onRetrieve, onClear, 
               <label className={styles.fieldLabel}>Date of Birth</label>
               <div className={styles.dateRange}>
                 <div className={styles.dateInputWrap}>
-                  <input
+                  <DatePicker
+                    portalId="root-portal"
+                    selected={strToDate(params.dobFrom)}
+                    onChange={(date: Date | null) => set("dobFrom", dateToStr(date))}
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="dd/MM/yyyy"
+                    showMonthDropdown
+                    showYearDropdown
+                    dropdownMode="select"        // dropdown chọn tháng/năm thay vì scroll
+                    yearDropdownItemNumber={80}  // hiện 80 năm
+                    scrollableYearDropdown
                     className={styles.input}
-                    type="text"
-                    placeholder="dd/mm/yyyy"
-                    value={params.dobFrom ?? ""}
-                    onChange={(e) => set("dobFrom", e.target.value)}
-                    onKeyDown={handleKeyDown}
+                    maxDate={strToDate(params.dobTo) ?? undefined}
                   />
                   <span className={styles.calIcon}>{CALENDAR_ICON}</span>
                 </div>
                 <span className={styles.dateTo}>to</span>
                 <div className={styles.dateInputWrap}>
-                  <input
+                  <DatePicker
+                    portalId="root-portal"
+                    selected={strToDate(params.dobTo)}
+                    onChange={(date: Date | null) => set("dobTo", dateToStr(date))}
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="dd/MM/yyyy"
+                    showMonthDropdown
+                    showYearDropdown
+                    dropdownMode="select"
+                    yearDropdownItemNumber={80}
+                    scrollableYearDropdown
                     className={styles.input}
-                    type="text"
-                    placeholder="dd/mm/yyyy"
-                    value={params.dobTo ?? ""}
-                    onChange={(e) => set("dobTo", e.target.value)}
-                    onKeyDown={handleKeyDown}
+                    minDate={strToDate(params.dobFrom) ?? undefined}
                   />
                   <span className={styles.calIcon}>{CALENDAR_ICON}</span>
                 </div>
