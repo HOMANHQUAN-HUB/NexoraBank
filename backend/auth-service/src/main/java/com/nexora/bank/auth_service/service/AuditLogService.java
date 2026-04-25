@@ -1,7 +1,7 @@
 package com.nexora.bank.auth_service.service;
 
-import com.nexora.bank.auth_service.enums.Action;
-import com.nexora.bank.auth_service.enums.AuditStatus;
+import com.nexora.bank.auth_service.enums.auditLog.Action;
+import com.nexora.bank.auth_service.enums.auditLog.AuditStatus;
 
 public interface AuditLogService {
 

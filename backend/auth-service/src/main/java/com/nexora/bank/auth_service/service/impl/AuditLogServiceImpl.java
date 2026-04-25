@@ -1,9 +1,8 @@
 package com.nexora.bank.auth_service.service.impl;
 
-import com.nexora.bank.auth_service.entity.AuditLog;
-import com.nexora.bank.auth_service.enums.Action;
-import com.nexora.bank.auth_service.enums.AuditStatus;
-import com.nexora.bank.auth_service.enums.UserStatus;
+import com.nexora.bank.auth_service.entity.auditLog.AuditLog;
+import com.nexora.bank.auth_service.enums.auditLog.Action;
+import com.nexora.bank.auth_service.enums.auditLog.AuditStatus;
 import com.nexora.bank.auth_service.repository.AuditLogRepository;
 import com.nexora.bank.auth_service.service.AuditLogService;
 import lombok.RequiredArgsConstructor;

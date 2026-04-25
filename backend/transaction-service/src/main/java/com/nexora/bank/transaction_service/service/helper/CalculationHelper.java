@@ -1,6 +1,6 @@
 package com.nexora.bank.transaction_service.service.helper;
 
-import com.nexora.bank.transaction_service.client.dto.response.SimDiscountResponseDto;
+import com.nexora.bank.transaction_service.client.dto.sim.response.SimDiscountResponseDto;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;

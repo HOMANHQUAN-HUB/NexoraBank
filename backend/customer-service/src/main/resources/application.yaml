@@ -58,5 +58,9 @@ jwt:
 gateway:
   secret: ${GATEWAY_SECRET:SETME}
 
+service:
+  auth:
+    url: "http://localhost:8081"
+
 server:
-  port: 8084
+  port: 8082

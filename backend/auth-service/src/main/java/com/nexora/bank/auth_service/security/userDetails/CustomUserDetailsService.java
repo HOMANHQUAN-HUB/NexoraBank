@@ -1,7 +1,7 @@
 package com.nexora.bank.auth_service.security.userDetails;
 
-import com.nexora.bank.auth_service.projection.UserProjection;
-import com.nexora.bank.auth_service.repository.UserRepository;
+import com.nexora.bank.auth_service.projection.user.UserProjection;
+import com.nexora.bank.auth_service.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

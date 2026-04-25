@@ -1,7 +1,7 @@
 package com.nexora.bank.auth_service.dto.auth.login.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.nexora.bank.auth_service.enums.Role;
+import com.nexora.bank.auth_service.enums.user.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 

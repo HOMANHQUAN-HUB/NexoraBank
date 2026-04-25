@@ -1,7 +1,7 @@
 package com.nexora.bank.customer_service.security.userDetails;
 
-import com.nexora.bank.customer_service.enums.Role;
-import com.nexora.bank.customer_service.enums.UserStatus;
+import com.nexora.bank.customer_service.enums.user.Role;
+import com.nexora.bank.customer_service.enums.user.UserStatus;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
