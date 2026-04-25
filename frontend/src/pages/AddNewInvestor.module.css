@@ -20,20 +20,13 @@
   color: #9aa0b0;
   margin-bottom: 10px;
 }
-
 .breadcrumb a {
   color: #9aa0b0;
   text-decoration: none;
   cursor: pointer;
 }
-
-.breadcrumb a:hover {
-  color: #fff;
-}
-
-.breadcrumb span {
-  color: #fff;
-}
+.breadcrumb a:hover { color: #fff; }
+.breadcrumb span { color: #fff; }
 
 .headerRow {
   display: flex;
@@ -48,12 +41,11 @@
   margin: 0;
 }
 
-/* Cancel button — matches Image 1: small, border, top-right */
 .btnCancel {
   height: 32px;
   padding: 0 16px;
   background: transparent;
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(255,255,255,0.55);
   border-radius: 5px;
   font-size: 13px;
   font-weight: 500;
@@ -61,10 +53,9 @@
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
-
 .btnCancel:hover {
   border-color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,0.08);
 }
 
 /* ── Body ─────────────────────────────────────────────────────── */
@@ -74,19 +65,17 @@
   overflow: hidden;
 }
 
-/* ── Stepper column ───────────────────────────────────────────── */
+/* ── Stepper col ──────────────────────────────────────────────── */
 .stepperCol {
-  width: 200px;
+  width: 280px;
   flex-shrink: 0;
   background: #f2f3f5;
-  padding: 28px 20px;
-  border-right: 1px solid #e4e6ea;
+  padding: 28px 32px;
 }
 
 .stepper {
   display: flex;
   flex-direction: column;
-  gap: 0;
 }
 
 .stepItem {
@@ -97,7 +86,6 @@
   position: relative;
 }
 
-/* Vertical connector line */
 .stepItem:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -108,7 +96,8 @@
   background: #d1d5db;
 }
 
-/* ── Step circle ──────────────────────────────────────────────── */
+.stepItem.stepDone::after { background: #0b1020; }
+
 .stepCircle {
   width: 28px;
   height: 28px;
@@ -126,29 +115,19 @@
   transition: all 0.2s;
 }
 
-/* Active step: dark fill, white number */
 .stepActive .stepCircle {
   border-color: #0b1020;
   background: #0b1020;
   color: #fff;
 }
 
-/* Done step: dark outline, checkmark */
 .stepDone .stepCircle {
   border-color: #0b1020;
   background: #fff;
   color: #0b1020;
 }
 
-/* Done connector line */
-.stepItem.stepDone::after {
-  background: #0b1020;
-}
-
-/* ── Step text ────────────────────────────────────────────────── */
-.stepText {
-  padding-top: 3px;
-}
+.stepText { padding-top: 3px; }
 
 .stepLabel {
   font-size: 10px;
@@ -158,27 +137,20 @@
   letter-spacing: 0.06em;
   margin-bottom: 1px;
 }
-
-.stepActive .stepLabel {
-  color: #6b7280;
-}
+.stepActive .stepLabel { color: #6b7280; }
 
 .stepTitle {
   font-size: 13px;
   color: #9aa0b0;
   font-weight: 500;
 }
-
 .stepActive .stepTitle {
   color: #0b1020;
   font-weight: 600;
 }
+.stepDone .stepTitle { color: #6b7280; }
 
-.stepDone .stepTitle {
-  color: #6b7280;
-}
-
-/* ── Form column ──────────────────────────────────────────────── */
+/* ── Form col ─────────────────────────────────────────────────── */
 .formCol {
   flex: 1;
   overflow: hidden;
@@ -192,57 +164,67 @@
   padding: 24px 32px 40px;
 }
 
-/* ── Section card ─────────────────────────────────────────────── */
+/* ── Section ──────────────────────────────────────────────────── */
 .section {
   background: #fff;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid #e4e6ea;
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
-.sectionTitle {
-  font-size: 15px;
-  font-weight: 600;
-  color: #0b1020;
-  padding: 14px 24px;
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
   border-bottom: 1px solid #e4e6ea;
 }
 
-.sectionBody {
-  padding: 20px 24px 24px;
+.sectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0b1020;
 }
 
-/* ── Grid ─────────────────────────────────────────────────────── */
+.sectionBody {
+  padding: 18px 20px 20px;
+}
+
+/* ── Grids ────────────────────────────────────────────────────── */
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+}
+
 .grid3 {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 16px 24px;
+  gap: 14px 20px;
 }
 
 /* ── Field ────────────────────────────────────────────────────── */
 .fieldGroup {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .fieldLabel {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: #374151;
 }
 
-.required {
-  color: #e53e3e;
-}
+.required { color: #dc2626; }
 
 .input {
-  height: 38px;
+  height: 36px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   padding: 0 12px;
-  font-size: 14px;
+  font-size: 13px;
   color: #0b1020;
   outline: none;
   background: #fff;
@@ -250,20 +232,19 @@
   width: 100%;
   box-sizing: border-box;
 }
+.input:focus { border-color: #0b1020; }
 
-.input:focus {
-  border-color: #0b1020;
+.inputError { border-color: #dc2626 !important; }
+
+.fieldError {
+  font-size: 12px;
+  color: #dc2626;
+  margin-top: 2px;
 }
 
 /* ── Search input ─────────────────────────────────────────────── */
-.searchInputWrap {
-  position: relative;
-}
-
-.searchInputWrap .input {
-  padding-right: 36px;
-}
-
+.searchInputWrap { position: relative; }
+.searchInputWrap .input { padding-right: 34px; }
 .searchIcon {
   position: absolute;
   right: 10px;
@@ -273,43 +254,26 @@
   pointer-events: none;
 }
 
-/* ── Date input ───────────────────────────────────────────────── */
-.dateInputWrap {
-  position: relative;
-}
-
 /* ── Select ───────────────────────────────────────────────────── */
-.selectWrap {
-  position: relative;
-}
-
+.selectWrap { position: relative; }
 .select {
   appearance: none;
-  height: 38px;
+  height: 36px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
-  padding: 0 36px 0 12px;
-  font-size: 14px;
+  padding: 0 32px 0 12px;
+  font-size: 13px;
   color: #0b1020;
   background: #fff;
   width: 100%;
   outline: none;
   cursor: pointer;
-  transition: border-color 0.15s;
   box-sizing: border-box;
 }
-
-.select:focus {
-  border-color: #0b1020;
-}
-
-.selectPlaceholder {
-  color: #9aa0b0;
-}
-
+.select:focus { border-color: #0b1020; }
 .selectChevron {
   position: absolute;
-  right: 10px;
+  right: 9px;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
@@ -317,14 +281,8 @@
 }
 
 /* ── TFN ──────────────────────────────────────────────────────── */
-.tfnWrap {
-  position: relative;
-}
-
-.tfnWrap .input {
-  padding-right: 38px;
-}
-
+.tfnWrap { position: relative; }
+.tfnWrap .input { padding-right: 36px; }
 .tfnToggle {
   position: absolute;
   right: 10px;
@@ -338,111 +296,206 @@
   align-items: center;
   padding: 0;
 }
+.tfnToggle:hover { color: #374151; }
 
-.tfnToggle:hover {
+/* ── Checkbox ─────────────────────────────────────────────────── */
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
   color: #374151;
+  cursor: pointer;
+}
+.checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #0b1020;
+  cursor: pointer;
 }
 
-/* ── Prefix input ─────────────────────────────────────────────── */
-.prefixInputWrap {
-  position: relative;
-  display: flex;
+/* ── Investment rows ──────────────────────────────────────────── */
+.investHeader {
+  display: grid;
+  grid-template-columns: 1fr 200px 32px;
+  gap: 12px;
+  margin-bottom: 8px;
   align-items: center;
 }
 
-.inputPrefix {
-  position: absolute;
-  left: 12px;
-  color: #6b7280;
-  font-size: 14px;
-  pointer-events: none;
+.investColLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
 }
 
-.inputWithPrefix {
-  padding-left: 24px !important;
+.investRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
+
+.investRow {
+  display: grid;
+  grid-template-columns: 1fr 200px 32px;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.btnDelete {
+  width: 32px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  flex-shrink: 0;
+  padding: 0;
+  transition: color 0.15s;
+}
+.btnDelete:hover:not(:disabled) { color: #dc2626; }
+.btnDelete:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ── Investment total ─────────────────────────────────────────── */
+.investTotal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-top: 10px;
+  padding-right: 44px;
+  gap: 4px;
+}
+.totalValue {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0b1020;
+}
+.totalError { color: #dc2626; }
+.totalErrorMsg {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+/* ── + Add New button (section header) ───────────────────────── */
+.btnAddNew {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #0b1020;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btnAddNew:hover { opacity: 0.85; }
 
 /* ── Summary ──────────────────────────────────────────────────── */
 .summaryGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px 16px;
+}
+
+.summaryCol {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 5px;
 }
 
-.summaryRow {
-  display: flex;
-  align-items: flex-start;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0f1f3;
-  gap: 16px;
-}
-
-.summaryRow:last-child {
-  border-bottom: none;
-}
-
-.summaryLabel {
-  font-size: 13px;
+.summaryColLabel {
+  font-size: 12px;
   color: #6b7280;
   font-weight: 500;
-  width: 180px;
-  flex-shrink: 0;
 }
 
-.summaryValue {
+.summaryColValue {
   font-size: 14px;
   color: #0b1020;
-  flex: 1;
-  word-break: break-word;
+  font-weight: 500;
 }
 
-.summaryEmpty {
-  color: #d1d5db;
-}
+.summaryEmpty { color: #d1d5db; }
 
 /* ── Form actions ─────────────────────────────────────────────── */
 .formActions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 0 0;
+  padding: 12px 0 0;
 }
 
 .btnOutline {
-  height: 36px;
-  padding: 0 20px;
+  height: 34px;
+  padding: 0 18px;
   border: 1.5px solid #0b1020;
   background: #fff;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: #0b1020;
   cursor: pointer;
   transition: background 0.15s;
 }
-
-.btnOutline:hover {
-  background: #f2f3f5;
-}
+.btnOutline:hover { background: #f2f3f5; }
 
 .btnPrimary {
-  height: 36px;
-  padding: 0 24px;
+  height: 34px;
+  padding: 0 22px;
   background: #0b1020;
   border: none;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: #fff;
   cursor: pointer;
   transition: opacity 0.15s;
 }
+.btnPrimary:hover { opacity: 0.85; }
+.btnPrimary:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.btnPrimary:hover {
-  opacity: 0.85;
+/* ── Unsaved dialog ───────────────────────────────────────────── */
+.dialogOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.btnPrimary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+.dialogBox {
+  background: #fff;
+  border-radius: 8px;
+  padding: 28px 32px;
+  width: 380px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.dialogTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0b1020;
+  margin: 0 0 10px;
+}
+
+.dialogMsg {
+  font-size: 13px;
+  color: #374151;
+  margin: 0 0 4px;
+  line-height: 1.5;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
 }
