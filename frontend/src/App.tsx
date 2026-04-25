@@ -4,6 +4,7 @@ import PrivateRoute from "./components/PrivateRoute";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Dashboard from "./pages/Dashboard";
 import InvestorsPage from "./pages/InvestorsPage";
+import AddNewInvestorPage from "./pages/AddNewInvestorPage";
  
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/dashboard" element={<PrivateRoute><Dashboard></Dashboard></PrivateRoute>} />
         <Route path="/investors" element={<PrivateRoute><InvestorsPage></InvestorsPage></PrivateRoute>} />
+        <Route path="/investors/add" element={<PrivateRoute><AddNewInvestorPage></AddNewInvestorPage></PrivateRoute>} />
       </Routes>
     </BrowserRouter>
   );
