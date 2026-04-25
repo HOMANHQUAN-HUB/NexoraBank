@@ -1,7 +1,7 @@
 package com.nexora.bank.transaction_service.client;
 
-import com.nexora.bank.transaction_service.client.dto.response.SimDiscountResponseDto;
-import com.nexora.bank.transaction_service.client.dto.response.SimResponseDto;
+import com.nexora.bank.transaction_service.client.dto.sim.response.SimDiscountResponseDto;
+import com.nexora.bank.transaction_service.client.dto.sim.response.SimResponseDto;
 import com.nexora.bank.transaction_service.config.FeignConfig;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;

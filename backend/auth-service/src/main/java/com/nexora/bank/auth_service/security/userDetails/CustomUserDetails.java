@@ -1,8 +1,8 @@
 package com.nexora.bank.auth_service.security.userDetails;
 
-import com.nexora.bank.auth_service.enums.Role;
-import com.nexora.bank.auth_service.enums.UserStatus;
-import com.nexora.bank.auth_service.projection.UserProjection;
+import com.nexora.bank.auth_service.enums.user.Role;
+import com.nexora.bank.auth_service.enums.user.UserStatus;
+import com.nexora.bank.auth_service.projection.user.UserProjection;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
