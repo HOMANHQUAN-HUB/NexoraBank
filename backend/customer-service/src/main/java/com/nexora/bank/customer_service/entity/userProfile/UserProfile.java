@@ -1,7 +1,7 @@
-package com.nexora.bank.customer_service.entity.user;
+package com.nexora.bank.customer_service.entity.userProfile;
 
 import com.nexora.bank.customer_service.entity.common.DateAuditable;
-import com.nexora.bank.customer_service.enums.Gender;
+import com.nexora.bank.customer_service.enums.common.Gender;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

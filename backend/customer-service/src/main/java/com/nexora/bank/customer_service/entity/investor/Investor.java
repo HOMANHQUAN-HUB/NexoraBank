@@ -2,7 +2,7 @@ package com.nexora.bank.customer_service.entity.investor;
 
 import com.nexora.bank.customer_service.entity.common.DateAuditable;
 import com.nexora.bank.customer_service.enums.investor.ContactMethod;
-import com.nexora.bank.customer_service.enums.Gender;
+import com.nexora.bank.customer_service.enums.common.Gender;
 import com.nexora.bank.customer_service.enums.investor.Status;
 import com.nexora.bank.customer_service.enums.investor.Title;
 import jakarta.persistence.Column;

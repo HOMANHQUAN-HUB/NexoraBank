@@ -1,4 +1,4 @@
-package com.nexora.bank.customer_service.controller.user;
+package com.nexora.bank.customer_service.controller.userProfile;
 
 import com.nexora.bank.customer_service.annotation.swagger.mapper.auth.PublicRegisterResponse;
 import com.nexora.bank.customer_service.dto.auth.register.request.UserRegisterRequestDto;

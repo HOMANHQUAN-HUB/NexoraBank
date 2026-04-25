@@ -1,7 +1,7 @@
 package com.nexora.bank.customer_service.dto.auth.register.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.nexora.bank.customer_service.enums.Gender;
+import com.nexora.bank.customer_service.enums.common.Gender;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
