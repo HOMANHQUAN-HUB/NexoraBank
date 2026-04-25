@@ -2,15 +2,11 @@ package com.nexora.bank.auth_service.controller;
 
 import com.nexora.bank.auth_service.annotation.swagger.auth.ProtectedLogoutResponse;
 import com.nexora.bank.auth_service.annotation.swagger.auth.PublicLoginResponse;
-import com.nexora.bank.auth_service.annotation.swagger.auth.PublicRegisterResponse;
 import com.nexora.bank.auth_service.dto.auth.forgotPassword.request.ForgotPasswordRequestDto;
-import com.nexora.bank.auth_service.dto.auth.resetPassword.ResetPasswordRequestDto;
 import com.nexora.bank.auth_service.dto.auth.login.request.LoginRequestDto;
 import com.nexora.bank.auth_service.dto.auth.login.response.LoginResponseDto;
 import com.nexora.bank.auth_service.dto.auth.refreshToken.request.RefreshTokenRequestDto;
 import com.nexora.bank.auth_service.dto.auth.refreshToken.response.RefreshTokenResponseDto;
-import com.nexora.bank.auth_service.dto.auth.register.request.UserRegisterRequestDto;
-import com.nexora.bank.auth_service.dto.auth.register.response.UserRegisterResponseDto;
 import com.nexora.bank.auth_service.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,16 +37,6 @@ public class AuthController {
         return authService.login(requestDto);
     }
 
-    // [POST] /api/v1/auth/register/user
-    @Operation(summary = "User registration")
-    @PublicRegisterResponse
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping("/register/user")
-    public UserRegisterResponseDto registerUser(
-            @RequestBody @Valid UserRegisterRequestDto requestDto) {
-        return authService.userRegister(requestDto);
-    }
-
     // [POST] /api/v1/auth/logout
     @Operation(summary = "User logout")
     @ProtectedLogoutResponse
@@ -68,14 +54,6 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public void forgotPassword(@RequestBody @Valid ForgotPasswordRequestDto requestDto) {
         authService.forgotPassword(requestDto);
-    }
-
-    // [POST] /api/v1/auth/reset-password
-    @Operation(summary = "Reset user's password")
-    @PostMapping("/reset-password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void resetPassword(@RequestBody @Valid ResetPasswordRequestDto requestDto) {
-        authService.resetPassword(requestDto);
     }
 
     // [POST] /api/v1/auth/refresh-token

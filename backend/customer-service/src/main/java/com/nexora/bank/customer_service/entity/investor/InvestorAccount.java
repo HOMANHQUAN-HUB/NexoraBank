@@ -1,7 +1,7 @@
 package com.nexora.bank.customer_service.entity.investor;
 
 import com.nexora.bank.customer_service.entity.common.DateAuditable;
-import com.nexora.bank.customer_service.enums.Status;
+import com.nexora.bank.customer_service.enums.investor.Status;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

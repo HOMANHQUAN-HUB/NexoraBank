@@ -67,12 +67,9 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
-    // ✅ Thêm @Recover
     @Recover
-    public void recoverSendWelcomeEmail(MessagingException e, String email, String username) {
-        log.error("All retry attempts exhausted. Failed to send welcome email to {}: {}",
-                email, e.getMessage());
-        // Có thể save vào DB để retry sau, hoặc alert
+    public void recoverSendWelcomeEmail(RuntimeException e, String email, String username) {
+        log.error("All retry attempts exhausted. Failed to send welcome email to {}: {}", email, e.getMessage());
     }
 
     private String buildWelcomeEmailContent(String username) {

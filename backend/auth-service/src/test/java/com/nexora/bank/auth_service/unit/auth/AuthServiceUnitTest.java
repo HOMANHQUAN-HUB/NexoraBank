@@ -4,7 +4,6 @@ import com.nexora.bank.auth_service.dto.auth.login.request.LoginRequestDto;
 import com.nexora.bank.auth_service.dto.auth.login.response.LoginResponseDto;
 import com.nexora.bank.auth_service.exception.UnauthorizedException;
 import com.nexora.bank.auth_service.projection.UserProjection;
-import com.nexora.bank.auth_service.repository.UserRepository;
 import com.nexora.bank.auth_service.security.jwt.JwtUtil;
 import com.nexora.bank.auth_service.security.jwt.RefreshTokenService;
 import com.nexora.bank.auth_service.security.jwt.TokenBlacklistService;
