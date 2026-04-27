@@ -1,4 +1,6 @@
 package com.nexora.bank.customer_service.enums.investor;
 
-public class ProductType {
+public enum Status {
+    ACTIVE,
+    INACTIVE
 }
