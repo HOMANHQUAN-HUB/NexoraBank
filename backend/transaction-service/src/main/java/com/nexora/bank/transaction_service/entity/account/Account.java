@@ -58,10 +58,10 @@ public class Account extends FullAuditable {
     @Column(name = "hold_amount", nullable = false)
     private BigDecimal holdAmount;
 
-    @Column(name = "daily_transfer_limit", nullable = false)
+    @Column(name = "daily_transfer_limit", precision = 18, scale = 2, nullable = false)
     private BigDecimal dailyTransferLimit;
 
-    @Column(name = "per_transaction_limit", nullable = false)
+    @Column(name = "per_transaction_limit", precision = 18, scale = 2, nullable = false)
     private BigDecimal perTransactionLimit;
 
     @Enumerated(EnumType.STRING)

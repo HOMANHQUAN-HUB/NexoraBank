@@ -1,11 +1,15 @@
 package com.nexora.bank.customer_service.controller.investor;
 
 import com.nexora.bank.customer_service.dto.common.PageResponse;
+import com.nexora.bank.customer_service.dto.investor.request.CreateInvestorRequest;
 import com.nexora.bank.customer_service.dto.investor.request.InvestorSearchRequestDto;
+import com.nexora.bank.customer_service.dto.investor.response.CreateInvestorResponse;
 import com.nexora.bank.customer_service.dto.investor.response.InvestorResponseDto;
+import com.nexora.bank.customer_service.enums.common.Status;
 import com.nexora.bank.customer_service.service.InvestorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
@@ -13,12 +17,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 
@@ -51,7 +54,7 @@ public class InvestorController {
             String direction,
             @RequestParam(required = false) Long investorId,
             @RequestParam(required = false) String investorName,
-            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Status status,
             @RequestParam(required = false) Long accountId,
             @RequestParam(required = false) LocalDate dobFrom,
             @RequestParam(required = false) LocalDate dobTo,
@@ -71,5 +74,18 @@ public class InvestorController {
                 ),
                 pageable
         );
+    }
+
+    /**
+     * POST /api/v1/investors
+     * Creates a new Investor + InvestorAccount + optional InvestorAccountInvestments.
+     * On success → 201 Created with investorId and accountId.
+     */
+    @PostMapping
+    public ResponseEntity<CreateInvestorResponse> createInvestor(
+            @Valid @RequestBody CreateInvestorRequest request
+    ) {
+        CreateInvestorResponse response = investorService.createInvestor(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

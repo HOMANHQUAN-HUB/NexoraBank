@@ -1,5 +1,6 @@
 package com.nexora.bank.customer_service.dto.investor.response;
 
+import com.nexora.bank.customer_service.enums.common.Status;
 import lombok.Builder;
 
 import java.time.LocalDate;
@@ -10,7 +11,7 @@ public record InvestorResponseDto(
         String fullName,
         String givenName,
         String surname,
-        String status,
+        Status status,
         LocalDate dateOfBirth,
         String email,
         String postCode,

@@ -1,6 +1,7 @@
 package com.nexora.bank.customer_service.repository.investor;
 
 import com.nexora.bank.customer_service.entity.investor.Investor;
+import com.nexora.bank.customer_service.enums.common.Status;
 import com.nexora.bank.customer_service.projection.investor.InvestorProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -64,7 +65,7 @@ public interface InvestorRepository extends JpaRepository<Investor, Long> {
     Page<InvestorProjection> findInvestorPage(
             @Param("investorId")   Long investorId,
             @Param("investorName") String investorName,
-            @Param("status")       String status,
+            @Param("status")       Status status,
             @Param("accountId")    Long accountId,
             @Param("dobFrom")      LocalDate dobFrom,
             @Param("dobTo")        LocalDate dobTo,
