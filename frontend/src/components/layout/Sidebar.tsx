@@ -1,12 +1,26 @@
 import { useNavigate } from "react-router-dom";
 import "./Sidebar.css";
+import axios from "axios";
  
 export default function Sidebar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const navigate = useNavigate();
  
-  const logout = () => {
-    localStorage.removeItem("accessToken");   
-    localStorage.removeItem("refreshToken");  
+  const logout = async () => {
+    const token = localStorage.getItem("accessToken");
+
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+
+    if (token) {
+      try {
+        await axios.post("http://localhost:8080/api/v1/auth/logout", null, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // Bỏ qua lỗi — local đã clear rồi
+      }
+    }
+
     navigate("/login", { replace: true });
   };
  
