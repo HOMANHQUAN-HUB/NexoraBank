@@ -499,3 +499,76 @@
   gap: 10px;
   margin-top: 22px;
 }
+
+/* AddNewInvestor.module.css */
+.dateInputWrap {
+  position: relative;
+  width: 100%;
+}
+
+.calIcon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9aa0b0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+/* ──────────────────────────────────────────────────────────
+   Add these rules to your existing AddNewInvestor.module.css
+   ────────────────────────────────────────────────────────── */
+
+/* Typeahead wrapper — position relative so dropdown anchors correctly */
+.typeaheadWrap {
+  position: relative;
+  width: 100%;
+}
+
+/* Dropdown list */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+/* Each dropdown item */
+.dropdownItem {
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #1f2937;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.dropdownItem:hover {
+  background: #f3f4f6;
+}
+
+/* Currently selected item */
+.dropdownItemActive {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 500;
+}
+
+/* Submit error banner */
+.submitError {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  color: #dc2626;
+  font-size: 13px;
+}
