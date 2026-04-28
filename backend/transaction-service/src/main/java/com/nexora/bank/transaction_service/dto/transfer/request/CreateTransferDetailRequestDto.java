@@ -7,13 +7,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record CreateTransferDetailRequestDto(
-        Long fromId,
-        Long toId,
+        Long fromUserId,
+        Long toUserId,
         BigDecimal amount,
-        BigDecimal fromBalance,
-        BigDecimal toBalance,
-        TransferStatus transferStatus,
-        Currency currency,
-        LocalDateTime createdAt
+        Currency currency
 ) {
 }

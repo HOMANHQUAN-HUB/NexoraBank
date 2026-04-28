@@ -1,7 +1,7 @@
 package com.nexora.bank.transaction_service.client.dto.sim.response;
 
-import com.nexora.bank.transaction_service.enums.Carrier;
-import com.nexora.bank.transaction_service.enums.Type;
+import com.nexora.bank.transaction_service.enums.product.Carrier;
+import com.nexora.bank.transaction_service.enums.product.Type;
 
 import java.math.BigDecimal;
 

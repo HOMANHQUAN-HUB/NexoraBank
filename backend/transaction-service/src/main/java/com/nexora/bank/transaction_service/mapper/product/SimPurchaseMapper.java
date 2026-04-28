@@ -2,8 +2,8 @@ package com.nexora.bank.transaction_service.mapper.product;
 
 import com.nexora.bank.transaction_service.entity.product.Purchase;
 import com.nexora.bank.transaction_service.entity.product.SimPurchase;
-import com.nexora.bank.transaction_service.enums.Carrier;
-import com.nexora.bank.transaction_service.enums.Type;
+import com.nexora.bank.transaction_service.enums.product.Carrier;
+import com.nexora.bank.transaction_service.enums.product.Type;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.NullValuePropertyMappingStrategy;
