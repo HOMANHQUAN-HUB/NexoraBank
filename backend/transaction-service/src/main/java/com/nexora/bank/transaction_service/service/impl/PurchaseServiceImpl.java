@@ -7,12 +7,12 @@ import com.nexora.bank.transaction_service.dto.common.PageResponse;
 import com.nexora.bank.transaction_service.dto.purchase.response.PurchaseResponseDto;
 import com.nexora.bank.transaction_service.dto.simPurchase.request.SimPurchaseRequestDto;
 import com.nexora.bank.transaction_service.dto.simPurchase.response.SimPurchaseResponseDto;
-import com.nexora.bank.transaction_service.entity.Purchase;
-import com.nexora.bank.transaction_service.entity.purchaseDetail.SimPurchase;
-import com.nexora.bank.transaction_service.enums.TransactionStatus;
+import com.nexora.bank.transaction_service.entity.product.Purchase;
+import com.nexora.bank.transaction_service.entity.product.SimPurchase;
+import com.nexora.bank.transaction_service.enums.transfer.TransferStatus;
 import com.nexora.bank.transaction_service.exception.ResourceNotFoundException;
-import com.nexora.bank.transaction_service.mapper.PurchaseMapper;
-import com.nexora.bank.transaction_service.mapper.purchaseDetail.SimPurchaseMapper;
+import com.nexora.bank.transaction_service.mapper.product.PurchaseMapper;
+import com.nexora.bank.transaction_service.mapper.product.SimPurchaseMapper;
 import com.nexora.bank.transaction_service.repository.PurchaseRepository;
 import com.nexora.bank.transaction_service.repository.SimPurchaseRepository;
 import com.nexora.bank.transaction_service.service.PurchaseService;
@@ -132,7 +132,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                 .discountPercent(discountPercent)
                 .maxDiscountAmount(maxDiscountAmount)
                 .finalAmount(finalAmount)
-                .transactionStatus(TransactionStatus.SUCCESSFUL)
+                .transferStatus(TransferStatus.SUCCESSFUL)
                 .build();
     }
 }

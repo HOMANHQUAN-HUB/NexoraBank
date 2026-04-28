@@ -1,7 +1,7 @@
 package com.nexora.bank.transaction_service.dto.simPurchase.response;
 
 import com.nexora.bank.transaction_service.enums.Carrier;
-import com.nexora.bank.transaction_service.enums.TransactionStatus;
+import com.nexora.bank.transaction_service.enums.transfer.TransferStatus;
 import com.nexora.bank.transaction_service.enums.Type;
 import lombok.Builder;
 
@@ -17,6 +17,6 @@ public record SimPurchaseResponseDto(
         BigDecimal discountPercent,
         BigDecimal maxDiscountAmount,
         BigDecimal finalAmount,
-        TransactionStatus transactionStatus
+        TransferStatus transferStatus
 ) {
 }

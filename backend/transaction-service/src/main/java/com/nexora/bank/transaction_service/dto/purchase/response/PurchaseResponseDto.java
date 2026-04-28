@@ -1,6 +1,6 @@
 package com.nexora.bank.transaction_service.dto.purchase.response;
 
-import com.nexora.bank.transaction_service.enums.TransactionStatus;
+import com.nexora.bank.transaction_service.enums.transfer.TransferStatus;
 import lombok.Builder;
 
 import java.math.BigDecimal;
@@ -13,6 +13,6 @@ public record PurchaseResponseDto(
         BigDecimal unitPrice,
         BigDecimal discountPercent,
         BigDecimal finalAmount,
-        TransactionStatus transactionStatus
+        TransferStatus transferStatus
 ) {
 }
