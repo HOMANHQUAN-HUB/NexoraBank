@@ -1,9 +1,9 @@
-package com.nexora.bank.transaction_service.entity.account;
+package com.nexora.bank.transaction_service.entity.transfer;
 
 import com.nexora.bank.transaction_service.entity.common.FullAuditable;
-import com.nexora.bank.transaction_service.enums.account.AccountStatus;
-import com.nexora.bank.transaction_service.enums.account.AccountType;
-import com.nexora.bank.transaction_service.enums.account.Currency;
+import com.nexora.bank.transaction_service.enums.transfer.AccountStatus;
+import com.nexora.bank.transaction_service.enums.transfer.AccountType;
+import com.nexora.bank.transaction_service.enums.transfer.Currency;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -20,11 +20,11 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "transaction_account")
+@Table(name = "transfer_account")
 @Getter
 @Setter
 @NoArgsConstructor
-public class Account extends FullAuditable {
+public class TransferAccount extends FullAuditable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,17 +49,8 @@ public class Account extends FullAuditable {
     @Column(name = "account_status", nullable = false, length = 10)
     private AccountStatus accountStatus;
 
-    @Column(name = "balance", nullable = false)
+    @Column(name = "balance", precision = 18, scale = 2, nullable = false)
     private BigDecimal balance;
-
-    @Column(name = "available_balance", nullable = false)
-    private BigDecimal availableBalance;
-
-    @Column(name = "hold_amount", nullable = false)
-    private BigDecimal holdAmount;
-
-    @Column(name = "daily_transfer_limit", precision = 18, scale = 2, nullable = false)
-    private BigDecimal dailyTransferLimit;
 
     @Column(name = "per_transaction_limit", precision = 18, scale = 2, nullable = false)
     private BigDecimal perTransactionLimit;
@@ -68,10 +59,14 @@ public class Account extends FullAuditable {
     @Column(name = "currency", nullable = false, length = 10)
     private Currency currency;
 
+    public boolean isActive() {
+        return this.accountStatus == AccountStatus.ACTIVE;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Account other)) return false;
+        if (!(o instanceof TransferAccount other)) return false;
         return id != null && id.equals(other.id);
     }
 

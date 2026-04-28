@@ -1,6 +1,5 @@
-package com.nexora.bank.transaction_service.entity.purchaseDetail;
+package com.nexora.bank.transaction_service.entity.product;
 
-import com.nexora.bank.transaction_service.entity.Purchase;
 import com.nexora.bank.transaction_service.enums.Carrier;
 import com.nexora.bank.transaction_service.enums.Type;
 import jakarta.persistence.Column;

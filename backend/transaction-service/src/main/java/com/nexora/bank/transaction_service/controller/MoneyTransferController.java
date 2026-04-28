@@ -25,8 +25,8 @@ public class MoneyTransferController {
     @PreAuthorize("hasRole('CUSTOMER')")
     public CustomerAccountResponse transfer(
             @RequestBody CustomerTransferRequestDto requestDto,
-            @AuthenticationPrincipal(expression = "id") Long userId
+            @AuthenticationPrincipal(expression = "id") Long fromUserId
     ) {
-        return moneyTransferService.transfer(requestDto, userId);
+        return moneyTransferService.transfer(requestDto, fromUserId);
     }
 }

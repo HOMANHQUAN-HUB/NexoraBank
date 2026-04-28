@@ -1,7 +1,7 @@
-package com.nexora.bank.transaction_service.entity;
+package com.nexora.bank.transaction_service.entity.product;
 
 import com.nexora.bank.transaction_service.entity.common.FullAuditable;
-import com.nexora.bank.transaction_service.enums.TransactionStatus;
+import com.nexora.bank.transaction_service.enums.transfer.TransferStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -40,8 +40,8 @@ public class Purchase extends FullAuditable {
     private BigDecimal finalAmount;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "transaction_status", nullable = false, length = 20)
-    private TransactionStatus transactionStatus;
+    @Column(name = "transfer_status", nullable = false, length = 20)
+    private TransferStatus transferStatus;
 
     public static Purchase of(Long customerId, BigDecimal unitPrice, BigDecimal discountPercent, BigDecimal maxDiscountAmount, BigDecimal finalAmount) {
         Purchase purchase = new Purchase();
@@ -51,7 +51,7 @@ public class Purchase extends FullAuditable {
         purchase.discountPercent = discountPercent;
         purchase.maxDiscountAmount = maxDiscountAmount;
         purchase.finalAmount = finalAmount;
-        purchase.transactionStatus = TransactionStatus.SUCCESSFUL;
+        purchase.transferStatus = TransferStatus.SUCCESSFUL;
 
         return purchase;
     }

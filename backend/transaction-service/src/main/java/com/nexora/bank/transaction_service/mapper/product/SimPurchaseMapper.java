@@ -1,7 +1,7 @@
-package com.nexora.bank.transaction_service.mapper.purchaseDetail;
+package com.nexora.bank.transaction_service.mapper.product;
 
-import com.nexora.bank.transaction_service.entity.Purchase;
-import com.nexora.bank.transaction_service.entity.purchaseDetail.SimPurchase;
+import com.nexora.bank.transaction_service.entity.product.Purchase;
+import com.nexora.bank.transaction_service.entity.product.SimPurchase;
 import com.nexora.bank.transaction_service.enums.Carrier;
 import com.nexora.bank.transaction_service.enums.Type;
 import org.mapstruct.Mapper;
