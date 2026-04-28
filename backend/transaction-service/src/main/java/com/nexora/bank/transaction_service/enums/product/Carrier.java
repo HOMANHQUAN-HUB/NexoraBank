@@ -1,4 +1,4 @@
-package com.nexora.bank.transaction_service.enums;
+package com.nexora.bank.transaction_service.enums.product;
 
 public enum Carrier {
     MOBIFONE,

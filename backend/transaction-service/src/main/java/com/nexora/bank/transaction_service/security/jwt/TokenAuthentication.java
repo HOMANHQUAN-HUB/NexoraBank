@@ -1,6 +1,6 @@
 package com.nexora.bank.transaction_service.security.jwt;
 
-import com.nexora.bank.transaction_service.enums.Role;
+import com.nexora.bank.transaction_service.enums.userDetails.Role;
 import com.nexora.bank.transaction_service.security.userDetails.CustomUserDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;

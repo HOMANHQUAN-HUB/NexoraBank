@@ -2,18 +2,20 @@ package com.nexora.bank.transaction_service.service.impl;
 
 import com.nexora.bank.transaction_service.dto.customerAccount.request.CustomerTransferRequestDto;
 import com.nexora.bank.transaction_service.dto.customerAccount.response.CustomerAccountResponse;
+import com.nexora.bank.transaction_service.dto.transfer.request.CreateTransferDetailRequestDto;
 import com.nexora.bank.transaction_service.entity.transfer.TransferAccount;
 import com.nexora.bank.transaction_service.enums.auditLog.Action;
 import com.nexora.bank.transaction_service.enums.auditLog.AuditStatus;
-import com.nexora.bank.transaction_service.event.MoneyTransferredEvent;
+import com.nexora.bank.transaction_service.enums.transfer.Currency;
+import com.nexora.bank.transaction_service.enums.transfer.TransferStatus;
 import com.nexora.bank.transaction_service.exception.BadRequestException;
 import com.nexora.bank.transaction_service.exception.ResourceNotFoundException;
-import com.nexora.bank.transaction_service.repository.account.AccountRepository;
+import com.nexora.bank.transaction_service.repository.account.TransferAccountRepository;
 import com.nexora.bank.transaction_service.service.AuditLogService;
 import com.nexora.bank.transaction_service.service.MoneyTransferService;
+import com.nexora.bank.transaction_service.service.TransactionHistoryService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -22,21 +24,23 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class MoneyTransferServiceImpl implements MoneyTransferService {
 
-    private final AccountRepository accountRepository;
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final TransferAccountRepository transferAccountRepository;
     private final AuditLogService auditLogService;
+    private final TransactionHistoryService transactionHistoryService;
 
     private TransferAccount findAccountById(Long accountId) {
-        return accountRepository.findByCustomerId(accountId)
+        return transferAccountRepository.findByCustomerId(accountId)
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + accountId));
     }
 
     @Override
     @Transactional
     public CustomerAccountResponse transfer(CustomerTransferRequestDto requestDto, Long fromUserId) {
-        try {
-            Long toUserId = requestDto.toUserId();
+        Long toUserId = requestDto.toUserId();
+        BigDecimal amount = requestDto.amount();
+        Currency currency = requestDto.currency();
 
+        try {
             if (fromUserId.equals(toUserId)) {
                 throw new BadRequestException("Id must not be the same");
             }
@@ -58,8 +62,6 @@ public class MoneyTransferServiceImpl implements MoneyTransferService {
                 throw new IllegalArgumentException("Currencies do not match");
             }
 
-            BigDecimal amount = requestDto.amount();
-
             if (amount.compareTo(fromTransferAccount.getPerTransactionLimit()) > 0) {
                 throw new IllegalArgumentException("Amount must be smaller than or equal to " + first.getPerTransactionLimit());
             }
@@ -68,20 +70,35 @@ public class MoneyTransferServiceImpl implements MoneyTransferService {
                 throw new IllegalArgumentException("Amount must be greater than or equal to 10000");
             }
 
+            // CODE FOR PENDING
+
             fromTransferAccount.setBalance(fromTransferAccount.getBalance().subtract(amount));
             toTransferAccount.setBalance(toTransferAccount.getBalance().add(amount));
 
-            applicationEventPublisher.publishEvent(
-                    new MoneyTransferredEvent(
+            transactionHistoryService.create(
+                    new CreateTransferDetailRequestDto(
                             fromUserId,
                             toUserId,
                             amount,
-                            fromTransferAccount.getCurrency()
-                    )
+                            currency
+                    ),
+                    TransferStatus.SUCCESSFUL
             );
+
+            return CustomerAccountResponse.builder()
+                    .build();
         } catch (Exception e) {
             auditLogService.log(Action.TRANSFER, fromUserId, AuditStatus.FAILED,
-                    "Failed to transfer money to user account with id: " + requestDto.toUserId());
+                    "Failed to transfer money to user id: " + requestDto.toUserId());
+            transactionHistoryService.create(
+                    new CreateTransferDetailRequestDto(
+                            fromUserId,
+                            toUserId,
+                            amount,
+                            currency
+                    ),
+                    TransferStatus.FAILED
+            );
             throw e;
         }
     }

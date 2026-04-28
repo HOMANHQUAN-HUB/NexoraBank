@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface AccountRepository extends JpaRepository<TransferAccount, Long> {
+public interface TransferAccountRepository extends JpaRepository<TransferAccount, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<TransferAccount> findByCustomerId(Long customerId);

@@ -1,6 +1,6 @@
 package com.nexora.bank.transaction_service.controller;
 
-import com.nexora.bank.transaction_service.service.AccountService;
+import com.nexora.bank.transaction_service.service.TransferAccountService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/transaction/account")
 @RequiredArgsConstructor
 @Validated
-public class AccountController {
+public class TransferAccountController {
 
-    private final AccountService accountService;
+    private final TransferAccountService transferAccountService;
 }

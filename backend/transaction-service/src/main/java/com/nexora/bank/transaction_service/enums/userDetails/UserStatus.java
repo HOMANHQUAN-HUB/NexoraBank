@@ -1,4 +1,4 @@
-package com.nexora.bank.transaction_service.enums;
+package com.nexora.bank.transaction_service.enums.userDetails;
 
 public enum UserStatus {
     // User status
