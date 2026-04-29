@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -30,6 +32,12 @@ public class TransactionHistoryServiceImpl implements TransactionHistoryService 
         transferDetailRepository.save(newTransferDetail);
 
         return TransferDetailResponseDto.builder()
+                .fromId(requestDto.fromId())
+                .toId(requestDto.toId())
+                .amount(requestDto.amount())
+                .currency(requestDto.currency())
+                .transferStatus(newTransferDetail.getTransferStatus())
+                .createdAt(newTransferDetail.getCreatedAt())
                 .build();
     }
 }

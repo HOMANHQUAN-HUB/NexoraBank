@@ -1,9 +1,11 @@
 package com.nexora.bank.auth_service.listener.register;
 
+import com.nexora.bank.auth_service.common.constants.NotificationExchange;
+import com.nexora.bank.auth_service.dto.message.UserRegisteredMessage;
 import com.nexora.bank.auth_service.event.register.UserRegisteredEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -13,13 +15,21 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Slf4j
 public class UserRegisteredEventListener {
 
-    private final EmailService emailService;
+    private final RabbitTemplate rabbitTemplate;
 
-    @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onUserRegistered(UserRegisteredEvent event) {
-        log.info("Triggering welcome email for: {}", event.email());
+        log.info("Publishing welcome email event for: {}", event.email());
 
-        emailService.sendWelcomeEmail(event.email(), event.username());
+        UserRegisteredMessage message = new UserRegisteredMessage(
+                event.email(),
+                event.username()
+        );
+
+        rabbitTemplate.convertAndSend(
+                NotificationExchange.USER_EXCHANGE,       // exchange name
+                NotificationExchange.WELCOME_ROUTING_KEY, // routing key
+                message
+        );
     }
 }

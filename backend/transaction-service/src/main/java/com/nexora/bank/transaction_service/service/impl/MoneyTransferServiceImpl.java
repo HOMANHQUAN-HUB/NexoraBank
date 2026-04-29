@@ -35,24 +35,24 @@ public class MoneyTransferServiceImpl implements MoneyTransferService {
 
     @Override
     @Transactional
-    public CustomerAccountResponse transfer(CustomerTransferRequestDto requestDto, Long fromUserId) {
-        Long toUserId = requestDto.toUserId();
+    public CustomerAccountResponse transfer(CustomerTransferRequestDto requestDto, Long fromId) {
+        Long toId = requestDto.toId();
         BigDecimal amount = requestDto.amount();
         Currency currency = requestDto.currency();
 
         try {
-            if (fromUserId.equals(toUserId)) {
+            if (fromId.equals(toId)) {
                 throw new BadRequestException("Id must not be the same");
             }
 
-            Long firstLockId = Math.min(fromUserId, toUserId);
-            Long secondLockId = Math.max(fromUserId, toUserId);
+            Long firstLockId = Math.min(fromId, toId);
+            Long secondLockId = Math.max(fromId, toId);
 
             TransferAccount first = findAccountById(firstLockId);
             TransferAccount second = findAccountById(secondLockId);
 
-            TransferAccount fromTransferAccount = (fromUserId.equals(firstLockId)) ? first : second;
-            TransferAccount toTransferAccount = (toUserId.equals(firstLockId)) ? first : second;
+            TransferAccount fromTransferAccount = (fromId.equals(firstLockId)) ? first : second;
+            TransferAccount toTransferAccount = (toId.equals(firstLockId)) ? first : second;
 
             if (!(fromTransferAccount.isActive()) || !(toTransferAccount.isActive())) {
                 throw new IllegalArgumentException("Account not active.");
@@ -70,15 +70,13 @@ public class MoneyTransferServiceImpl implements MoneyTransferService {
                 throw new IllegalArgumentException("Amount must be greater than or equal to 10000");
             }
 
-            // CODE FOR PENDING
-
             fromTransferAccount.setBalance(fromTransferAccount.getBalance().subtract(amount));
             toTransferAccount.setBalance(toTransferAccount.getBalance().add(amount));
 
             transactionHistoryService.create(
                     new CreateTransferDetailRequestDto(
-                            fromUserId,
-                            toUserId,
+                            fromId,
+                            toId,
                             amount,
                             currency
                     ),
@@ -86,14 +84,18 @@ public class MoneyTransferServiceImpl implements MoneyTransferService {
             );
 
             return CustomerAccountResponse.builder()
+                    .message("Transfer successful")
+                    .toId(toId)
+                    .amount(amount)
+                    .currency(currency)
                     .build();
         } catch (Exception e) {
-            auditLogService.log(Action.TRANSFER, fromUserId, AuditStatus.FAILED,
-                    "Failed to transfer money to user id: " + requestDto.toUserId());
+            auditLogService.log(Action.TRANSFER, fromId, AuditStatus.FAILED,
+                    "Failed to transfer money to user id: " + requestDto.toId());
             transactionHistoryService.create(
                     new CreateTransferDetailRequestDto(
-                            fromUserId,
-                            toUserId,
+                            fromId,
+                            toId,
                             amount,
                             currency
                     ),

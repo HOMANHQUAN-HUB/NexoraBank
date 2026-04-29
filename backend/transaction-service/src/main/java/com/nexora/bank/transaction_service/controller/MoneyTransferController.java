@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Transaction", description = "Transaction management APIs")
 @RestController
-@RequestMapping("/api/v1/transaction/transfer")
+@RequestMapping("/api/v1/transaction")
 @RequiredArgsConstructor
 @Validated
 public class MoneyTransferController {
@@ -25,8 +25,8 @@ public class MoneyTransferController {
     @PreAuthorize("hasRole('CUSTOMER')")
     public CustomerAccountResponse transfer(
             @RequestBody CustomerTransferRequestDto requestDto,
-            @AuthenticationPrincipal(expression = "id") Long fromUserId
+            @AuthenticationPrincipal(expression = "id") Long fromId
     ) {
-        return moneyTransferService.transfer(requestDto, fromUserId);
+        return moneyTransferService.transfer(requestDto, fromId);
     }
 }

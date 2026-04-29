@@ -15,5 +15,7 @@ import org.mapstruct.ReportingPolicy;
 )
 public interface TransferDetailMapper {
 
+    @Mapping(target = "transferStatus", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     TransferDetail toEntity(CreateTransferDetailRequestDto requestDto);
 }
