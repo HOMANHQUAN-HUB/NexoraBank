@@ -1,4 +1,4 @@
-package com.nexora.bank.auth_service.service;
+package com.nexora.bank.notification_service.service;
 
 public interface EmailService {
 
