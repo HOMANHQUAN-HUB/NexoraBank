@@ -37,12 +37,6 @@ public class TransferDetail {
     @Column(name = "amount", precision = 18, scale = 2, nullable = false)
     private BigDecimal amount;
 
-    @Column(name = "from_balance", precision = 18, scale = 2, nullable = false)
-    private BigDecimal fromBalance;
-
-    @Column(name = "to_balance", precision = 18, scale = 2, nullable = false)
-    private BigDecimal toBalance;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "transfer_status", nullable = false)
     private TransferStatus transferStatus;

@@ -5,7 +5,7 @@ import com.nexora.bank.transaction_service.enums.transfer.Currency;
 import java.math.BigDecimal;
 
 public record CustomerTransferRequestDto(
-        Long toUserId,
+        Long toId,
         BigDecimal amount,
         Currency currency
 ) {

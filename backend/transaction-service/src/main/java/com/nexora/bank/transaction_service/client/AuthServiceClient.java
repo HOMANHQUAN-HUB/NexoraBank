@@ -9,6 +9,4 @@ import org.springframework.cloud.openfeign.FeignClient;
         configuration = FeignConfig.class
 )
 public interface AuthServiceClient {
-
-
 }

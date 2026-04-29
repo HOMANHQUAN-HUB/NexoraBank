@@ -31,14 +31,15 @@ public interface PurchaseMapper {
     /**
      * Projection -> DTO (READ)
      */
+    /*
     PurchaseResponseDto projectionToDto(PurchaseProjection purchaseProjection);
     List<PurchaseResponseDto> projectionToDtoList(List<PurchaseProjection> purchaseProjections);
-
+    */
     /**
      * DTO -> Entity (CREATE)
      */
     @IgnoreSystemFields
-    @Mapping(target = "transactionStatus", expression = "java(TransactionStatus.SUCCESSFUL)")
+    @Mapping(target = "transferStatus", expression = "java(TransferStatus.SUCCESSFUL)")
     Purchase toPurchaseEntity(
             Long customerId,
             BigDecimal unitPrice,

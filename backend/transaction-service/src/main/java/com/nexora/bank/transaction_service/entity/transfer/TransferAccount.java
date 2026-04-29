@@ -1,5 +1,6 @@
 package com.nexora.bank.transaction_service.entity.transfer;
 
+import com.nexora.bank.transaction_service.entity.common.DateAuditable;
 import com.nexora.bank.transaction_service.entity.common.FullAuditable;
 import com.nexora.bank.transaction_service.enums.transfer.AccountStatus;
 import com.nexora.bank.transaction_service.enums.transfer.AccountType;
@@ -24,7 +25,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class TransferAccount extends FullAuditable {
+public class TransferAccount extends DateAuditable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

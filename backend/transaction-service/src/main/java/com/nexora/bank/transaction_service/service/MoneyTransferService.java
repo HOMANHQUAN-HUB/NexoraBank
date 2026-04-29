@@ -5,5 +5,5 @@ import com.nexora.bank.transaction_service.dto.customerAccount.response.Customer
 
 public interface MoneyTransferService {
 
-    CustomerAccountResponse transfer(CustomerTransferRequestDto requestDto, Long fromUserId);
+    CustomerAccountResponse transfer(CustomerTransferRequestDto requestDto, Long fromId);
 }

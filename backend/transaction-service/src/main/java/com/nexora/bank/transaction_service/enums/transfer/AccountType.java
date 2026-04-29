@@ -2,5 +2,5 @@ package com.nexora.bank.transaction_service.enums.transfer;
 
 public enum AccountType {
     CHECKING,
-    SAVING
+    SAVINGS
 }
