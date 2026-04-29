@@ -1,7 +1,6 @@
 package com.nexora.bank.auth_service.listener.register;
 
 import com.nexora.bank.auth_service.event.register.UserRegisteredEvent;
-import com.nexora.bank.auth_service.service.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;

@@ -1,6 +1,6 @@
-package com.nexora.bank.auth_service.service.impl;
+package com.nexora.bank.notification_service.service.impl;
 
-import com.nexora.bank.auth_service.service.EmailService;
+import com.nexora.bank.notification_service.service.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.Getter;
@@ -70,6 +70,7 @@ public class EmailServiceImpl implements EmailService {
     @Recover
     public void recoverSendWelcomeEmail(RuntimeException e, String email, String username) {
         log.error("All retry attempts exhausted. Failed to send welcome email to {}: {}", email, e.getMessage());
+        throw new RuntimeException("Unexpected email error", e);
     }
 
     private String buildWelcomeEmailContent(String username) {
