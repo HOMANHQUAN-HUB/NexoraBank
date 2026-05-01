@@ -86,8 +86,9 @@ rate-limit:
 cache:
   ttl:
     default-minutes: 15
-    all-sims-minutes: 30
-    sim-by-id-minutes: 15
+    configs:
+      allSims: 10
+      simById: 5
 
 server:
   port: 8083

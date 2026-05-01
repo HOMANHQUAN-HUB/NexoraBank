@@ -21,7 +21,9 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.nexora.bank.product_service.common.constants.product.ProductCacheConstants.ALL_SIMS;
 import static com.nexora.bank.product_service.common.constants.product.ProductCacheConstants.SIM_BY_ID;
@@ -38,6 +40,7 @@ public class RedisConfig {
     private int defaultMinutes;
     private int allSimsMinutes;
     private int simByIdMinutes;
+    private Map<String, Integer> configs = new HashMap<>();
     private final ObjectMapper objectMapper;
 
     /**
@@ -63,17 +66,17 @@ public class RedisConfig {
                                 .fromSerializer(RedisSerializer.json())
                 );
 
-        Map<String, RedisCacheConfiguration> configs = Map.of(
-                ALL_SIMS, defaultConfig.entryTtl(Duration.ofMinutes(allSimsMinutes)),
-                SIM_BY_ID, defaultConfig.entryTtl(Duration.ofMinutes(simByIdMinutes))
-        );
+        Map<String, RedisCacheConfiguration> cacheConfigs = configs.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> defaultConfig.entryTtl(Duration.ofMinutes(entry.getValue()))
+                ));
 
         return RedisCacheManager.builder(factory)
                 .cacheDefaults(defaultConfig)
-                .withInitialCacheConfigurations(configs)
+                .withInitialCacheConfigurations(cacheConfigs)
                 .build();
     }
-
 
     /**
      * Used for custom Redis operations (e.g. token blacklisting, session management, or manual key-value storage) using Key-Value pairs stored as plain strings:
