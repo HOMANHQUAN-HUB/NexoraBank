@@ -34,7 +34,7 @@ import static com.nexora.bank.product_service.common.constants.product.ProductSo
 
 @Tag(name = "Sim", description = "Sim management APIs")
 @RestController
-@RequestMapping("/api/v1/sim")
+@RequestMapping("/api/v1/product/sim")
 @RequiredArgsConstructor
 @Validated
 public class SimController {

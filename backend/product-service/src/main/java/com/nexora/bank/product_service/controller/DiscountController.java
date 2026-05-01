@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Discount", description = "Discount management APIs")
 @RestController
-@RequestMapping("/api/v1/discount")
+@RequestMapping("/api/v1/product/discount")
 @RequiredArgsConstructor
 @Validated
 public class DiscountController {
