@@ -1,6 +1,6 @@
 package com.nexora.bank.customer_service.repository.userProfile;
 
-import com.nexora.bank.customer_service.entity.userProfile.UserProfile;
+import com.nexora.bank.customer_service.entity.user.UserProfile;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

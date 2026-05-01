@@ -1,0 +1,52 @@
+enum Gender {
+    MALE
+    FEMALE
+}
+
+enum UserStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+    LOCKED
+}
+
+enum Role {
+    CUSTOMER
+    STAFF
+    ADMIN
+}
+
+type UserDashboardResponse {
+    givenName: String!
+    surname: String!
+    dateOfBirth: String!
+    phone: String!
+    address: String
+    gender: Gender!
+    username: String!
+    email: String!
+    userStatus: String!
+    role: String!
+    lastLogin: String
+}
+
+"""
+query {
+    getUserDashboard {
+        givenName
+        surname
+        dateOfBirth
+        phone
+        address
+        gender
+        username
+        email
+        userStatus
+        role
+        lastLogin
+    }
+}
+"""
+type Query {
+    getUserDashboard: UserDashboardResponse!
+}

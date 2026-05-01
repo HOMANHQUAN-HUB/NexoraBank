@@ -1,4 +1,4 @@
-package com.nexora.bank.customer_service.dto.auth.register.response;
+package com.nexora.bank.customer_service.dto.user.response;
 
 import lombok.Builder;
 
