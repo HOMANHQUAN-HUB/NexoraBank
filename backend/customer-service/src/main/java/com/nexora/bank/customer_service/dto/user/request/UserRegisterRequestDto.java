@@ -1,4 +1,4 @@
-package com.nexora.bank.customer_service.dto.auth.register.request;
+package com.nexora.bank.customer_service.dto.user.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.nexora.bank.customer_service.enums.common.Gender;

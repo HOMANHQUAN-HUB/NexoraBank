@@ -1,8 +1,8 @@
-package com.nexora.bank.customer_service.controller.userProfile;
+package com.nexora.bank.customer_service.controller.user;
 
 import com.nexora.bank.customer_service.annotation.swagger.mapper.auth.PublicRegisterResponse;
-import com.nexora.bank.customer_service.dto.auth.register.request.UserRegisterRequestDto;
-import com.nexora.bank.customer_service.dto.auth.register.response.UserRegisterResponseDto;
+import com.nexora.bank.customer_service.dto.user.request.UserRegisterRequestDto;
+import com.nexora.bank.customer_service.dto.user.response.UserRegisterResponseDto;
 import com.nexora.bank.customer_service.service.UserProfileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -1,4 +1,4 @@
-package com.nexora.bank.customer_service.entity.userProfile;
+package com.nexora.bank.customer_service.entity.user;
 
 import com.nexora.bank.customer_service.entity.common.DateAuditable;
 import com.nexora.bank.customer_service.enums.common.Gender;

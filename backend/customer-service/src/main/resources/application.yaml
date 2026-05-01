@@ -19,6 +19,11 @@ spring:
     baseline-on-migrate: true
     validate-on-migrate: true
 
+  graphql:
+    graphiql:
+      enabled: true        # bật UI test tại /graphiql
+    path: /graphql
+
 app:
   cors:
     allowed-origins:

@@ -2,9 +2,9 @@ package com.nexora.bank.customer_service.service.impl;
 
 import com.nexora.bank.customer_service.client.AuthServiceClient;
 import com.nexora.bank.customer_service.client.dto.user.request.CreateAccountRequestDto;
-import com.nexora.bank.customer_service.dto.auth.register.request.UserRegisterRequestDto;
-import com.nexora.bank.customer_service.dto.auth.register.response.UserRegisterResponseDto;
-import com.nexora.bank.customer_service.entity.userProfile.UserProfile;
+import com.nexora.bank.customer_service.dto.user.request.UserRegisterRequestDto;
+import com.nexora.bank.customer_service.dto.user.response.UserRegisterResponseDto;
+import com.nexora.bank.customer_service.entity.user.UserProfile;
 import com.nexora.bank.customer_service.enums.auditLog.Action;
 import com.nexora.bank.customer_service.enums.auditLog.AuditStatus;
 import com.nexora.bank.customer_service.exception.BadRequestException;
