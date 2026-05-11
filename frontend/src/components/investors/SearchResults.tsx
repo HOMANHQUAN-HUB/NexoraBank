@@ -13,6 +13,7 @@ type Props = {
   searchParams: InvestorSearchParams;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  onRowClick?: (investorId: string) => void; // ← thêm prop này
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -54,16 +55,14 @@ const PAGE_SIZES = [10, 20, 50];
 
 export default function SearchResults({
   investors, totalElements, totalPages, page, pageSize,
-  state, searchParams, onPageChange, onPageSizeChange,
+  state, searchParams, onPageChange, onPageSizeChange, onRowClick,
 }: Props) {
   const [exporting, setExporting] = useState(false);
 
-  // Filter frontend: ẩn investor không có active account
   const displayInvestors = searchParams.hasActiveAccountOnly
     ? investors.filter(inv => inv.activeAccounts > 0)
     : investors;
 
-  // Pagination dùng totalElements từ backend — KHÔNG dùng displayInvestors.length
   const start = totalElements === 0 ? 0 : (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalElements);
 
@@ -133,7 +132,12 @@ export default function SearchResults({
               </tr>
             )}
             {state === "done" && displayInvestors.map((inv) => (
-              <tr key={inv.id} className={styles.tableRow}>
+              <tr
+                key={inv.id}
+                className={styles.tableRow}
+                onClick={() => onRowClick?.(inv.id)}
+                style={onRowClick ? { cursor: "pointer" } : undefined}
+              >
                 <td>{inv.id}</td>
                 <td><TruncatedCell text={inv.investorName} /></td>
                 <td><StatusBadge status={inv.status} /></td>
