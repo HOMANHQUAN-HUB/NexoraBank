@@ -14,17 +14,16 @@ export interface InvestorDetail {
   secondaryPhone: string;
   preferredContactMethod: string;
   nextBestContactMethod: string;
-  country: string;
   streetNumber: string;
   propertyName: string;
   streetName1: string;
   streetName2: string;
-  townCity: string;
   district: string;
   postCode: string;
   status: "ACTIVE" | "INACTIVE";
   totalBalance: number;
   currency: string;
+  city: string;
 }
 
 export interface AccountRow {
@@ -52,12 +51,11 @@ export interface InvestorPatchPayload {
   secondaryPhone: string | null;
   preferredContactMethod: string;
   nextBestContactMethod: string;
-  country: string;
   streetNumber: string;
   propertyName: string | null;
   streetName1: string;
   streetName2: string | null;
-  townCity: string;
   district: string;
   postCode: string;
+  city: string;
 }

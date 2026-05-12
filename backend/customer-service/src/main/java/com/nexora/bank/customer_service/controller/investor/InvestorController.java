@@ -3,9 +3,13 @@ package com.nexora.bank.customer_service.controller.investor;
 import com.nexora.bank.customer_service.dto.common.PageResponse;
 import com.nexora.bank.customer_service.dto.investor.request.CreateInvestorRequest;
 import com.nexora.bank.customer_service.dto.investor.request.InvestorSearchRequestDto;
+import com.nexora.bank.customer_service.dto.investor.request.UpdateInvestorRequest;
+import com.nexora.bank.customer_service.dto.investor.response.AccountRowResponse;
 import com.nexora.bank.customer_service.dto.investor.response.CreateInvestorResponse;
+import com.nexora.bank.customer_service.dto.investor.response.InvestorDetailResponse;
 import com.nexora.bank.customer_service.dto.investor.response.InvestorResponseDto;
 import com.nexora.bank.customer_service.enums.common.Status;
+import com.nexora.bank.customer_service.service.InvestorMaintenanceService;
 import com.nexora.bank.customer_service.service.InvestorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +28,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static com.nexora.bank.customer_service.common.constants.investor.InvestorSortConstants.ALLOWED_SORT_FIELDS;
 import static com.nexora.bank.customer_service.common.constants.investor.InvestorSortConstants.DEFAULT_SORT_DIRECTION;
@@ -40,6 +45,7 @@ import static com.nexora.bank.customer_service.common.constants.investor.Investo
 public class InvestorController {
 
     private final InvestorService investorService;
+    private final InvestorMaintenanceService investorMaintenanceService;
 
     // [GET] /api/v1/customer/investor?...=...&...=...
     @Operation(summary = "Get investors with pagination")
@@ -87,5 +93,42 @@ public class InvestorController {
     ) {
         CreateInvestorResponse response = investorService.createInvestor(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(summary = "Get investor detail by ID")
+    @GetMapping("/{investorId}")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'STAFF', 'ADMIN')")
+    public ResponseEntity<InvestorDetailResponse> getDetail(
+            @PathVariable Long investorId
+    ) {
+        return ResponseEntity.ok(investorMaintenanceService.getInvestorDetail(investorId));
+    }
+
+    /**
+     * GET /api/v1/customer/investor/{investorId}/accounts
+     * Returns account list for the Dashboard tab.
+     */
+    @Operation(summary = "Get investor account list")
+    @GetMapping("/{investorId}/accounts")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'STAFF', 'ADMIN')")
+    public ResponseEntity<List<AccountRowResponse>> getAccounts(
+            @PathVariable Long investorId
+    ) {
+        return ResponseEntity.ok(investorMaintenanceService.getInvestorAccounts(investorId));
+    }
+
+    /**
+     * PATCH /api/v1/customer/investor/{investorId}
+     * Updates investor personal/contact/address info.
+     * Returns updated InvestorDetailResponse.
+     */
+    @Operation(summary = "Update investor detail")
+    @PatchMapping("/{investorId}")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'STAFF', 'ADMIN')")
+    public ResponseEntity<InvestorDetailResponse> updateInvestor(
+            @PathVariable Long investorId,
+            @Valid @RequestBody UpdateInvestorRequest request
+    ) {
+        return ResponseEntity.ok(investorMaintenanceService.updateInvestor(investorId, request));
     }
 }
