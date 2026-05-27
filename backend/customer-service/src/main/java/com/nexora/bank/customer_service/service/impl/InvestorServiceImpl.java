@@ -68,9 +68,9 @@ public class InvestorServiceImpl implements InvestorService {
     public CreateInvestorResponse createInvestor(CreateInvestorRequest req) {
 
         // ── 1. Validate product ─────────────────────────────
-        if (!productRepository.existsByIdAndProductStatus(req.productId(), Status.ACTIVE)) {
-            throw new RuntimeException("Product not found or inactive: " + req.productId());
-        }
+        Product product = productRepository.findById(req.productId())
+                .filter(p -> p.getProductStatus() == Status.ACTIVE)
+                .orElseThrow(() -> new RuntimeException("Product not found or inactive: " + req.productId()));
 
         // ── 2. Validate TFN (8-9 digits — also caught by @Pattern but double-check) ──
         if (!req.taxFileNumber().matches("^\\d{8,9}$")) {
@@ -103,7 +103,8 @@ public class InvestorServiceImpl implements InvestorService {
         InvestorAccount account = new InvestorAccount();
         account.setStatus(Status.ACTIVE);
         account.setInvestor(investor);
-        account.setProductId(req.productId());
+        account.setProduct(product);
+        account.setStartDate(req.startDate());
         account = investorAccountRepository.save(account);
         log.info("Saved investor_account id={}", account.getId());
 

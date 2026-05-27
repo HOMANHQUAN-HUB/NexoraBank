@@ -145,10 +145,20 @@ public class InvestorMaintenanceServiceImpl implements InvestorMaintenanceServic
     }
 
     private AccountRowResponse toAccountRow(InvestorAccount acc) {
-        // Product info — use entity if available, else fallback
-        String productName  = "Grow Accumulation";
-        String productType  = "Superannuation";
-        String fullLabel    = FUND_PREFIX + productName;
+        String productName;
+        String productType;
+        String fullLabel;
+
+        if (acc.getProduct() != null) {
+            productName = acc.getProduct().getProductName();
+            // "ACCUMULATION" → "Accumulation", "PENSION" → "Pension"
+            productType = capitalize(acc.getProduct().getProductType().name());
+            fullLabel   = FUND_PREFIX + productName;
+        } else {
+            productName = "Unknown";
+            productType = "Unknown";
+            fullLabel   = FUND_PREFIX + productName;
+        }
 
         return new AccountRowResponse(
                 acc.getId(),
@@ -156,10 +166,15 @@ public class InvestorMaintenanceServiceImpl implements InvestorMaintenanceServic
                 fullLabel,
                 productType,
                 acc.getStatus() != null ? acc.getStatus().name() : "ACTIVE",
-                BigDecimal.ZERO,        // balance — hardcoded
-                BigDecimal.ZERO,        // uncollectedCharges — hardcoded
-                HARDCODED_ADVISER       // adviser — hardcoded
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                HARDCODED_ADVISER
         );
+    }
+
+    private String capitalize(String s) {
+        if (s == null || s.isEmpty()) return s;
+        return s.charAt(0) + s.substring(1).toLowerCase();
     }
 
     private String nullToEmpty(String s) {

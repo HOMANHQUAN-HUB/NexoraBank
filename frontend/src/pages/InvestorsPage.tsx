@@ -135,6 +135,7 @@ export default function InvestorsPage() {
           />
 
           <SearchResults
+            onRowClick={(investorId) => navigate(`/investors/${investorId}`)}
             investors={investors}
             totalElements={totalElements}
             totalPages={totalPages}

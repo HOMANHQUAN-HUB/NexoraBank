@@ -79,15 +79,28 @@ function StatusBadge({ status }: { status: "ACTIVE" | "INACTIVE" }) {
 
 function CopyableId({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
+  const [hovered, setHovered] = useState(false);
+
   const copy = () => {
     navigator.clipboard?.writeText(id).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
+
   return (
-    <div className={styles.investorIdRow}>
+    <div
+      className={styles.investorIdRow}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       Investor {id}
-      <button className={styles.copyBtn} onClick={copy} title="Copy ID">
+      {/* Copy button: ẩn mặc định, hiện khi hover */}
+      <button
+        className={styles.copyBtn}
+        onClick={copy}
+        title="Copy ID"
+        style={{ opacity: hovered ? 1 : 0, transition: "opacity 0.15s" }}
+      >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <rect x="9" y="9" width="13" height="13" rx="2" />
           <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
@@ -364,13 +377,16 @@ function InvestorTab({ investor, onInvestorUpdated }: {
   onInvestorUpdated: (updated: InvestorDetail) => void;
 }) {
   const [subTab,   setSubTab]   = useState<"DETAILS" | "PROCESSING">("DETAILS");
-  const [editing,  setEditing]  = useState(false);
+  //const [editing,  setEditing]  = useState(false);
   const [form,     setForm]     = useState<InvestorDetail>({ ...investor });
   const [saving,   setSaving]   = useState(false);
   const [saved,    setSaved]    = useState(false);
   const [saveError,setSaveError]= useState<string | null>(null);
   const [showTfn,  setShowTfn]  = useState(false);
   const [touched,  setTouched]  = useState<Record<string, boolean>>({});
+
+  // Luôn ở edit mode
+  const editing = true;
 
   // Sync form if parent investor changes (e.g. after save)
   useEffect(() => { setForm({ ...investor }); }, [investor]);
@@ -411,7 +427,7 @@ function InvestorTab({ investor, onInvestorUpdated }: {
       const updated = await patchInvestor(investor.investorId, buildPayload());
       onInvestorUpdated(updated);
       setSaved(true);
-      setEditing(false);
+      //setEditing(false);
       setTouched({});
       setTimeout(() => setSaved(false), 2500);
     } catch (e: unknown) {
@@ -424,7 +440,7 @@ function InvestorTab({ investor, onInvestorUpdated }: {
   const handleCancel = () => {
     setForm({ ...investor });
     setSaveError(null);
-    setEditing(false);
+    //setEditing(false);
     setTouched({});
   };
 
@@ -447,6 +463,7 @@ function InvestorTab({ investor, onInvestorUpdated }: {
         </div>
         {subTab === "DETAILS" && (
           <div className={styles.subTabActions}>
+            {/*
             {editing ? (
               <>
                 <button className={styles.btnOutline} onClick={handleCancel}>Cancel</button>
@@ -460,6 +477,23 @@ function InvestorTab({ investor, onInvestorUpdated }: {
                 {saved && <span className={styles.savedMsg}>✓ Saved</span>}
               </>
             )}
+            */}
+            <div className={styles.subTabActions}>
+            {/* Edit button — comment lại để dùng sau */}
+            {/* {!editing && (
+              <button className={styles.btnOutline} onClick={() => setEditing(true)}>Edit</button>
+            )} */}
+
+            {/* Luôn hiện Cancel + Save */}
+            <>
+              <button className={styles.btnOutline} onClick={handleCancel}>Cancel</button>
+              <button className={styles.btnPrimary} onClick={handleSave} disabled={saving}>
+                {saving ? "Saving…" : "Save"}
+              </button>
+            </>
+
+            {saved && <span className={styles.savedMsg}>✓ Saved</span>}
+          </div>
           </div>
         )}
       </div>

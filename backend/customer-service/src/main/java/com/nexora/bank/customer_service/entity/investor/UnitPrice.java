@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "unit_price")
@@ -26,6 +27,10 @@ public class UnitPrice {
 
     @Column(name = "unit_price", precision = 18, scale = 2, nullable = false)
     private BigDecimal unitPrice;
+
+    // Thêm vào UnitPrice.java
+    @Column(name = "price_date")
+    private LocalDate priceDate;
 
     @Override
     public boolean equals(Object o) {

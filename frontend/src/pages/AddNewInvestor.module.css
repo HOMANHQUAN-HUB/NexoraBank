@@ -572,3 +572,27 @@
   color: #dc2626;
   font-size: 13px;
 }
+
+.btnDelete {
+  width: 32px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  flex-shrink: 0;
+  padding: 0;
+  transition: color 0.15s;
+}
+
+.btnDelete:hover:not(:disabled) { 
+  color: #dc2626; 
+}
+
+.btnDelete:disabled { 
+  opacity: 0.4; 
+  cursor: not-allowed; 
+}
