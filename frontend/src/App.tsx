@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import InvestorsPage from "./pages/InvestorsPage";
 import AddNewInvestorPage from "./pages/AddNewInvestorPage";
 import InvestorMaintenancePage from "./pages/InvestorMaintenancePage";
+import InvestorAccountMaintenancePage from "./pages/InvestorAccountMaintenancePage";
  
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/investors" element={<PrivateRoute><InvestorsPage></InvestorsPage></PrivateRoute>} />
         <Route path="/investors/add" element={<PrivateRoute><AddNewInvestorPage></AddNewInvestorPage></PrivateRoute>} />
         <Route path="/investors/:id" element={<PrivateRoute><InvestorMaintenancePage /></PrivateRoute>} />
+        <Route path="/investor-accounts/:id" element={<InvestorAccountMaintenancePage />} />
       </Routes>
     </BrowserRouter>
   );

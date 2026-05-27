@@ -1,6 +1,6 @@
 import { useState, useCallback, forwardRef, useRef, useEffect } from "react";
 import ReactDOM from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar";
 import MenuOverlay from "../components/layout/MenuOverlay";
 import styles from "./AddNewInvestor.module.css";
@@ -45,16 +45,23 @@ const DateInput = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInp
   )
 );
 
-interface ProductNode { productId: number; productName: string; productShortCode: string; displayLabel: string; }
+// ── Types ────────────────────────────────────────────────────────────────────
+interface ProductNode {
+  productId: number;
+  productName: string;
+  productShortCode: string;
+  productType: "ACCUMULATION" | "PENSION";
+  displayLabel: string;
+}
 interface ProductGroupNode { groupId: number; groupName: string; products: ProductNode[]; }
 interface ProductTreeResponse { fundId: number; fundName: string; groups: ProductGroupNode[]; }
 interface InvestmentOption { investmentId: number; investmentName: string; displayLabel: string; }
 
 const CONTACT_METHOD_OPTIONS = [
-  { value: "EMAIL",          label: "Email" },
-  { value: "MOBILE",         label: "Mobile" },
-  { value: "PRIMARY_PHONE",  label: "Primary Phone" },
-  { value: "SECONDARY_PHONE",label: "Secondary Phone" },
+  { value: "EMAIL",           label: "Email" },
+  { value: "MOBILE",          label: "Mobile" },
+  { value: "PRIMARY_PHONE",   label: "Primary Phone" },
+  { value: "SECONDARY_PHONE", label: "Secondary Phone" },
 ];
 
 interface ClientDetails {
@@ -86,7 +93,7 @@ const DEFAULT_APPLICATION: ApplicationDetails = {
   investments: [{ id: crypto.randomUUID(), investmentId: null, investmentLabel: "", strategyPct: "" }],
 };
 
-// ─── Portal Dropdown — render vào body, thoát mọi overflow:hidden ─────────────
+// ── Portal Dropdown ───────────────────────────────────────────────────────────
 function DropdownPortal({
   anchorRef, open, children,
 }: {
@@ -98,7 +105,6 @@ function DropdownPortal({
 
   useEffect(() => {
     if (!open || !anchorRef.current) return;
-    // Re-measure mỗi khi mở để handle scroll/resize
     setRect(anchorRef.current.getBoundingClientRect());
   }, [open, anchorRef]);
 
@@ -124,11 +130,13 @@ function DropdownPortal({
   );
 }
 
-// ─── Typeahead: Product ───────────────────────────────────────
-function ProductTypeahead({ value, label, onChange, hasError }: {
-  value: number | null; label: string;
+// ── ProductTypeahead ──────────────────────────────────────────────────────────
+function ProductTypeahead({ value, label, onChange, hasError, productTypeFilter }: {
+  value: number | null;
+  label: string;
   onChange: (id: number, label: string) => void;
   hasError?: boolean;
+  productTypeFilter: string;
 }) {
   const [query, setQuery] = useState(label);
   const [tree, setTree] = useState<ProductTreeResponse[]>([]);
@@ -158,9 +166,13 @@ function ProductTypeahead({ value, label, onChange, hasError }: {
   const q = query.toLowerCase();
   const filtered: ProductNode[] = tree.flatMap((fund) =>
     fund.groups.flatMap((group) =>
-      group.products.filter(
-        (p) => !q || p.displayLabel.toLowerCase().includes(q) || p.productName.toLowerCase().includes(q)
-      )
+      group.products.filter((p) => {
+        const matchesType = p.productType === productTypeFilter;
+        const matchesQuery = !q
+          || p.displayLabel.toLowerCase().includes(q)
+          || p.productName.toLowerCase().includes(q);
+        return matchesType && matchesQuery;
+      })
     )
   );
 
@@ -198,7 +210,7 @@ function ProductTypeahead({ value, label, onChange, hasError }: {
   );
 }
 
-// ─── Typeahead: Investment ────────────────────────────────────
+// ── InvestmentTypeahead ───────────────────────────────────────────────────────
 function InvestmentTypeahead({ value, label, productId, onChange, hasError }: {
   value: number | null; label: string; productId: number | null;
   onChange: (id: number, label: string) => void;
@@ -359,16 +371,23 @@ function SelectField({ value, onChange, options, placeholder }: {
   );
 }
 
-function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<ClientDetails>) => void }) {
+// ── Step1 ─────────────────────────────────────────────────────────────────────
+// touched được truyền từ parent, chỉ set khi bấm Next
+function Step1({ data, onChange, productTypeFilter, touched }: {
+  data: ClientDetails;
+  onChange: (p: Partial<ClientDetails>) => void;
+  productTypeFilter: string;
+  touched: Record<string, boolean>;
+}) {
   const [showTfn, setShowTfn] = useState(false);
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const blur = (field: string) => setTouched((t) => ({ ...t, [field]: true }));
   const tfnValid = (v: string) => /^\d{8,9}$/.test(v);
+
   const err = (field: string, val: string) => {
     if (!touched[field]) return false;
     if (field === "taxFileNumber") return !tfnValid(val);
     return !val;
   };
+
   const TITLE_OPTIONS = ["Mr", "Mrs", "Ms", "Miss", "Dr", "Prof"].map((v) => ({ value: v.toUpperCase(), label: v }));
   const GENDER_OPTIONS = [{ value: "MALE", label: "Male" }, { value: "FEMALE", label: "Female" }];
 
@@ -378,9 +397,11 @@ function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<
         <div className={styles.grid2}>
           <Field label="Product" required>
             <ProductTypeahead
-              value={data.productId} label={data.productLabel}
+              value={data.productId}
+              label={data.productLabel}
               onChange={(id, label) => onChange({ productId: id, productLabel: label })}
               hasError={touched["product"] && !data.productId}
+              productTypeFilter={productTypeFilter}
             />
             {touched["product"] && !data.productId && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
@@ -392,7 +413,6 @@ function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<
               showMonthDropdown showYearDropdown dropdownMode="select"
               minDate={new Date("1900-01-01")} maxDate={new Date()}
               popperPlacement="bottom-start"
-              onBlur={() => blur("startDate")}
               customInput={<DateInput hasError={touched["startDate"] && !data.startDate} />}
             />
             {touched["startDate"] && !data.startDate && <span className={styles.fieldError}>This field is required.</span>}
@@ -406,17 +426,24 @@ function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<
             <SelectField value={data.title} onChange={(v) => onChange({ title: v })} options={TITLE_OPTIONS} placeholder="Select" />
           </Field>
           <Field label="Given Names" required>
-            <input className={`${styles.input} ${err("givenNames", data.givenNames) ? styles.inputError : ""}`}
-              value={data.givenNames} onChange={(e) => onChange({ givenNames: e.target.value })} onBlur={() => blur("givenNames")} />
+            <input
+              className={`${styles.input} ${err("givenNames", data.givenNames) ? styles.inputError : ""}`}
+              value={data.givenNames}
+              onChange={(e) => onChange({ givenNames: e.target.value })}
+            />
             {err("givenNames", data.givenNames) && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
           <Field label="Surname" required>
-            <input className={`${styles.input} ${err("surname", data.surname) ? styles.inputError : ""}`}
-              value={data.surname} onChange={(e) => onChange({ surname: e.target.value })} onBlur={() => blur("surname")} />
+            <input
+              className={`${styles.input} ${err("surname", data.surname) ? styles.inputError : ""}`}
+              value={data.surname}
+              onChange={(e) => onChange({ surname: e.target.value })}
+            />
             {err("surname", data.surname) && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
           <Field label="Gender" required>
             <SelectField value={data.gender} onChange={(v) => onChange({ gender: v })} options={GENDER_OPTIONS} placeholder="Select" />
+            {touched["gender"] && !data.gender && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
           <Field label="Date of Birth" required>
             <DatePicker
@@ -427,7 +454,6 @@ function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<
               yearDropdownItemNumber={100} scrollableYearDropdown
               minDate={new Date("1900-01-01")} maxDate={new Date()}
               popperPlacement="bottom-start"
-              onBlur={() => blur("dateOfBirth")}
               customInput={<DateInput hasError={touched["dateOfBirth"] && !data.dateOfBirth} />}
             />
             {touched["dateOfBirth"] && !data.dateOfBirth && <span className={styles.fieldError}>This field is required.</span>}
@@ -439,10 +465,11 @@ function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<
             <div className={styles.tfnWrap}>
               <input
                 className={`${styles.input} ${err("taxFileNumber", data.taxFileNumber) ? styles.inputError : ""}`}
-                type={showTfn ? "text" : "password"} value={data.taxFileNumber}
-                maxLength={9} placeholder="8-9 digit number"
+                type={showTfn ? "text" : "password"}
+                value={data.taxFileNumber}
+                maxLength={9}
+                placeholder="8-9 digit number"
                 onChange={(e) => { const val = e.target.value.replace(/\D/g, ""); onChange({ taxFileNumber: val }); }}
-                onBlur={() => blur("taxFileNumber")}
               />
               <button type="button" className={styles.tfnToggle} onClick={() => setShowTfn((v) => !v)}>
                 {showTfn
@@ -489,25 +516,50 @@ function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<
             <input className={styles.input} value={data.country} onChange={(e) => onChange({ country: e.target.value })} />
           </Field>
           <Field label="Street Number" required>
-            <input className={styles.input} value={data.streetNumber} onChange={(e) => onChange({ streetNumber: e.target.value })} />
+            <input
+              className={`${styles.input} ${err("streetNumber", data.streetNumber) ? styles.inputError : ""}`}
+              value={data.streetNumber}
+              onChange={(e) => onChange({ streetNumber: e.target.value })}
+            />
+            {err("streetNumber", data.streetNumber) && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
           <Field label="Town / City" required>
-            <input className={styles.input} value={data.townCity} onChange={(e) => onChange({ townCity: e.target.value })} />
+            <input
+              className={`${styles.input} ${err("townCity", data.townCity) ? styles.inputError : ""}`}
+              value={data.townCity}
+              onChange={(e) => onChange({ townCity: e.target.value })}
+            />
+            {err("townCity", data.townCity) && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
           <Field label="Property Name">
             <input className={styles.input} value={data.propertyName} onChange={(e) => onChange({ propertyName: e.target.value })} />
           </Field>
           <Field label="Street Name 1" required>
-            <input className={styles.input} value={data.streetName1} onChange={(e) => onChange({ streetName1: e.target.value })} />
+            <input
+              className={`${styles.input} ${err("streetName1", data.streetName1) ? styles.inputError : ""}`}
+              value={data.streetName1}
+              onChange={(e) => onChange({ streetName1: e.target.value })}
+            />
+            {err("streetName1", data.streetName1) && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
           <Field label="Street Name 2">
             <input className={styles.input} value={data.streetName2} onChange={(e) => onChange({ streetName2: e.target.value })} />
           </Field>
           <Field label="District" required>
-            <input className={styles.input} value={data.district} onChange={(e) => onChange({ district: e.target.value })} />
+            <input
+              className={`${styles.input} ${err("district", data.district) ? styles.inputError : ""}`}
+              value={data.district}
+              onChange={(e) => onChange({ district: e.target.value })}
+            />
+            {err("district", data.district) && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
           <Field label="Post Code" required>
-            <input className={styles.input} value={data.postCode} onChange={(e) => onChange({ postCode: e.target.value })} />
+            <input
+              className={`${styles.input} ${err("postCode", data.postCode) ? styles.inputError : ""}`}
+              value={data.postCode}
+              onChange={(e) => onChange({ postCode: e.target.value })}
+            />
+            {err("postCode", data.postCode) && <span className={styles.fieldError}>This field is required.</span>}
           </Field>
         </div>
       </Section>
@@ -515,30 +567,55 @@ function Step1({ data, onChange }: { data: ClientDetails; onChange: (p: Partial<
   );
 }
 
-function Step2({ data, onChange, productId }: {
-  data: ApplicationDetails; onChange: (p: Partial<ApplicationDetails>) => void; productId: number | null;
+// ── Step2 ─────────────────────────────────────────────────────────────────────
+// submitAttempted được truyền từ parent, chỉ set khi bấm Next
+// ── Step2 ─────────────────────────────────────────────────────────────────────
+function Step2({ data, onChange, productId, submitAttempted }: {
+  data: ApplicationDetails;
+  onChange: (p: Partial<ApplicationDetails>) => void;
+  productId: number | null;
+  submitAttempted: boolean;
 }) {
-  const [submitAttempted] = useState(false);
   const total = sumPct(data.investments);
-  const totalOk = Math.abs(total - 100) < 0.000001;
+  const totalOk = Math.abs(total - 100) < 0.00001;
 
   const addRow = () => {
-    onChange({ investments: [{ id: crypto.randomUUID(), investmentId: null, investmentLabel: "", strategyPct: "" }, ...data.investments] });
+    const newRow: InvestmentRow = {
+      id: crypto.randomUUID(),
+      investmentId: null,
+      investmentLabel: "",
+      strategyPct: ""
+    };
+    onChange({ 
+      investments: [...data.investments, newRow] 
+    });
   };
+
   const removeRow = (id: string) => {
-    if (data.investments.length <= 1) return;
-    onChange({ investments: data.investments.filter((r) => r.id !== id) });
+    // Cho phép xóa hết, không giữ row nào cũng được
+    onChange({ 
+      investments: data.investments.filter((r) => r.id !== id) 
+    });
   };
+
   const updateRow = (id: string, patch: Partial<InvestmentRow>) => {
-    onChange({ investments: data.investments.map((r) => r.id === id ? { ...r, ...patch } : r) });
+    onChange({ 
+      investments: data.investments.map((r) => 
+        r.id === id ? { ...r, ...patch } : r
+      ) 
+    });
   };
 
   return (
     <>
       <Section title="Investments">
         <label className={styles.checkboxLabel}>
-          <input type="checkbox" className={styles.checkbox} checked={data.addInvestments}
-            onChange={(e) => onChange({ addInvestments: e.target.checked })} />
+          <input
+            type="checkbox"
+            className={styles.checkbox}
+            checked={data.addInvestments}
+            onChange={(e) => onChange({ addInvestments: e.target.checked })}
+          />
           Add investments
         </label>
       </Section>
@@ -549,7 +626,8 @@ function Step2({ data, onChange, productId }: {
           headerRight={
             <button className={styles.btnAddNew} onClick={addRow}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
               Add New
             </button>
@@ -560,45 +638,76 @@ function Step2({ data, onChange, productId }: {
             <span className={styles.investColLabel}>Investment Strategy % <span className={styles.required}>*</span></span>
             <span style={{ width: 32 }} />
           </div>
+
           <div className={styles.investRows}>
-            {data.investments.map((row) => {
-              const invErr = submitAttempted && !row.investmentId;
-              const pctErr = submitAttempted && !row.strategyPct;
-              return (
-                <div key={row.id} className={styles.investRow}>
-                  <div>
-                    <InvestmentTypeahead
-                      value={row.investmentId} label={row.investmentLabel} productId={productId}
-                      onChange={(id, label) => updateRow(row.id, { investmentId: id, investmentLabel: label })}
-                      hasError={invErr}
-                    />
-                    {invErr && <span className={styles.fieldError}>This field is required.</span>}
+            {data.investments.length === 0 ? (
+              <div className={styles.noInvestmentMsg}>
+                
+              </div>
+            ) : (
+              data.investments.map((row) => {
+                const invErr = submitAttempted && !row.investmentId;
+                const pctErr = submitAttempted && !row.strategyPct;
+
+                return (
+                  <div key={row.id} className={styles.investRow}>
+                    <div>
+                      <InvestmentTypeahead
+                        value={row.investmentId}
+                        label={row.investmentLabel}
+                        productId={productId}
+                        onChange={(id, label) => updateRow(row.id, { investmentId: id, investmentLabel: label })}
+                        hasError={invErr}
+                      />
+                      {invErr && <span className={styles.fieldError}>This field is required.</span>}
+                    </div>
+
+                    <div>
+                      <input
+                        className={`${styles.input} ${(!totalOk && row.strategyPct) || pctErr ? styles.inputError : ""}`}
+                        placeholder="0.000000%"
+                        value={row.strategyPct}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/[^0-9.]/g, "");
+                          updateRow(row.id, { strategyPct: raw });
+                        }}
+                        onBlur={(e) => {
+                          const n = parseFloat(e.target.value);
+                          if (!isNaN(n)) {
+                            updateRow(row.id, { strategyPct: n.toFixed(6) });
+                          }
+                        }}
+                      />
+                      {pctErr && <span className={styles.fieldError}>This field is required.</span>}
+                    </div>
+
+                    <button
+                      className={styles.btnDelete}
+                      onClick={() => removeRow(row.id)}
+                      title="Remove this investment"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                        <path d="M9 6V4h6v2" />
+                      </svg>
+                    </button>
                   </div>
-                  <div>
-                    <input
-                      className={`${styles.input} ${(!totalOk && row.strategyPct) || pctErr ? styles.inputError : ""}`}
-                      placeholder="0.000000%"
-                      value={row.strategyPct}
-                      onChange={(e) => { const raw = e.target.value.replace("%", ""); updateRow(row.id, { strategyPct: raw }); }}
-                      onBlur={(e) => { const n = parseFloat(e.target.value); if (!isNaN(n)) updateRow(row.id, { strategyPct: n.toFixed(6) }); }}
-                    />
-                    {pctErr && <span className={styles.fieldError}>This field is required.</span>}
-                  </div>
-                  <button className={styles.btnDelete} onClick={() => removeRow(row.id)} disabled={data.investments.length === 1} title="Remove">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" />
-                    </svg>
-                  </button>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
+
           <div className={styles.investTotal}>
             <span className={`${styles.totalValue} ${!totalOk && total > 0 ? styles.totalError : ""}`}>
               {total.toFixed(6)}%
             </span>
-            {!totalOk && total > 0 && <span className={styles.totalErrorMsg}>The total of all investment strategies must equal 100%.</span>}
+            {!totalOk && total > 0 && (
+              <span className={styles.totalErrorMsg}>
+                The total of all investment strategies must equal 100%.
+              </span>
+            )}
           </div>
         </Section>
       )}
@@ -606,6 +715,7 @@ function Step2({ data, onChange, productId }: {
   );
 }
 
+// ── Step3 ─────────────────────────────────────────────────────────────────────
 function Step3({ client }: { client: ClientDetails }) {
   const contactLabel = (val: string) => CONTACT_METHOD_OPTIONS.find((o) => o.value === val)?.label ?? val;
   const fields = [
@@ -631,8 +741,13 @@ function Step3({ client }: { client: ClientDetails }) {
   );
 }
 
+// ── Main Page ─────────────────────────────────────────────────────────────────
 export default function AddNewInvestorPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const productTypeFilter: string = (location.state as any)?.productType ?? "";
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [client, setClient] = useState<ClientDetails>(DEFAULT_CLIENT);
@@ -641,55 +756,153 @@ export default function AddNewInvestorPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // ── Validation state — chỉ set khi bấm Next ──────────────────────────────
+  const [step1Touched, setStep1Touched] = useState<Record<string, boolean>>({});
+  const [step2Attempted, setStep2Attempted] = useState(false);
+
   const isDirty = client.productId !== null || client.givenNames !== "" || client.surname !== "";
   const handleCancelClick = () => { if (isDirty) setShowUnsaved(true); else navigate("/investors"); };
   const handleDiscard = () => { setShowUnsaved(false); navigate("/investors"); };
 
-  const buildPayload = () => ({
-    productId: client.productId,
-    startDate: client.startDate,
-    title: client.title || null,
-    givenName: client.givenNames,
-    surname: client.surname,
-    gender: client.gender,
-    dateOfBirth: client.dateOfBirth,
-    retirementAge: parseInt(client.retirementAge, 10),
-    taxFileNumber: client.taxFileNumber,
-    email: client.email,
-    primaryPhone: client.primaryPhone,
-    preferredContactMethod: client.preferredContactMethod,
-    mobile: client.mobile,
-    secondaryPhone: client.secondaryPhone,
-    nextBestContactMethod: client.nextBestContactMethod,
-    streetNumber: client.streetNumber,
-    streetName1: client.streetName1,
-    streetName2: client.streetName2 || null,
-    propertyName: client.propertyName || null,
-    townCity: client.townCity,
-    district: client.district,
-    postCode: client.postCode,
-    investments: application.addInvestments && application.investments.some((r) => r.investmentId)
-      ? application.investments.filter((r) => r.investmentId).map((r) => ({ investmentId: r.investmentId, strategyPct: parseFloat(r.strategyPct) }))
-      : null,
-  });
+  // ── Validate Step 1 ───────────────────────────────────────────────────────
+  const validateStep1 = (): boolean => {
+    const tfnValid = (v: string) => /^\d{8,9}$/.test(v);
 
-  const handleSubmit = async () => {
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/customer/investor`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(buildPayload()),
-      });
-      if (!res.ok) { const err = await res.json(); throw new Error(err.message ?? "Submission failed"); }
-      navigate("/investors");
-    } catch (e: any) {
-      setSubmitError(e.message);
-    } finally {
-      setSubmitting(false);
-    }
+    // Mark tất cả required fields là touched
+    const allTouched: Record<string, boolean> = {
+      product: true,
+      startDate: true,
+      givenNames: true,
+      surname: true,
+      gender: true,
+      dateOfBirth: true,
+      taxFileNumber: true,
+      streetNumber: true,
+      townCity: true,
+      streetName1: true,
+      district: true,
+      postCode: true,
+    };
+    setStep1Touched(allTouched);
+
+    return (
+      !!client.productId &&
+      !!client.startDate &&
+      !!client.givenNames &&
+      !!client.surname &&
+      !!client.gender &&
+      !!client.dateOfBirth &&
+      tfnValid(client.taxFileNumber) &&
+      !!client.streetNumber &&
+      !!client.townCity &&
+      !!client.streetName1 &&
+      !!client.district &&
+      !!client.postCode
+    );
   };
+
+  // ── Validate Step 2 ───────────────────────────────────────────────────────
+  const validateStep2 = (): boolean => {
+    // Nếu không bật Add investments thì không cần validate
+    if (!application.addInvestments) return true;
+
+    setStep2Attempted(true);
+
+    const total = sumPct(application.investments);
+    const totalOk = Math.abs(total - 100) < 0.000001;
+    const allFilled = application.investments.every((r) => r.investmentId && r.strategyPct);
+
+    return allFilled && totalOk;
+  };
+
+  // ── Handle Next ───────────────────────────────────────────────────────────
+  const handleNext = () => {
+    if (step === 1) {
+      if (!validateStep1()) return; // chặn nếu có lỗi
+    }
+    if (step === 2) {
+      if (!validateStep2()) return; // chặn nếu có lỗi
+    }
+    setStep((s) => s + 1);
+  };
+
+  // ── Build payload & submit ────────────────────────────────────────────────
+  // Thêm interface này ở đầu file (gần các interface khác)
+interface CreateInvestorResponse {
+  investorId: number;
+  accountId?: number;
+  message?: string;
+}
+
+// ── Build payload & submit ────────────────────────────────────────────────
+const buildPayload = () => ({
+  productId: client.productId,
+  startDate: client.startDate,
+  title: client.title || null,
+  givenName: client.givenNames,
+  surname: client.surname,
+  gender: client.gender,
+  dateOfBirth: client.dateOfBirth,
+  retirementAge: parseInt(client.retirementAge, 10),
+  taxFileNumber: client.taxFileNumber,
+  email: client.email,
+  primaryPhone: client.primaryPhone,
+  preferredContactMethod: client.preferredContactMethod,
+  mobile: client.mobile,
+  secondaryPhone: client.secondaryPhone,
+  nextBestContactMethod: client.nextBestContactMethod,
+  streetNumber: client.streetNumber,
+  streetName1: client.streetName1,
+  streetName2: client.streetName2 || null,
+  propertyName: client.propertyName || null,
+  townCity: client.townCity,
+  district: client.district,
+  postCode: client.postCode,
+  investments: application.addInvestments && application.investments.some((r) => r.investmentId)
+    ? application.investments
+        .filter((r) => r.investmentId)
+        .map((r) => ({ investmentId: r.investmentId, strategyPct: parseFloat(r.strategyPct) }))
+    : null,
+});
+
+const handleSubmit = async () => {
+  setSubmitting(true);
+  setSubmitError(null);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/customer/investor`, {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        // Nếu có JWT token:
+        // Authorization: `Bearer ${localStorage.getItem("accessToken")}`
+      },
+      body: JSON.stringify(buildPayload()),
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message ?? "Submission failed");
+    }
+
+    const result: CreateInvestorResponse = await res.json();
+
+    // Điều hướng tới trang chi tiết investor
+    const investorId = result.investorId; // an toàn
+
+    if (investorId) {
+      navigate(`/investors/${investorId}`);
+    } else {
+      navigate("/investors"); // fallback
+    }
+
+  } catch (e: any) {
+    console.error(e);
+    setSubmitError(e.message || "Có lỗi xảy ra khi tạo nhà đầu tư");
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
@@ -710,17 +923,41 @@ export default function AddNewInvestorPage() {
           <div className={styles.stepperCol}><StepIndicator step={step} /></div>
           <div className={styles.formCol}>
             <div className={styles.formScroll}>
-              {step === 1 && <Step1 data={client} onChange={(p) => setClient((c) => ({ ...c, ...p }))} />}
-              {step === 2 && <Step2 data={application} onChange={(p) => setApplication((a) => ({ ...a, ...p }))} productId={client.productId} />}
+              {step === 1 && (
+                <Step1
+                  data={client}
+                  onChange={(p) => setClient((c) => ({ ...c, ...p }))}
+                  productTypeFilter={productTypeFilter}
+                  touched={step1Touched}
+                />
+              )}
+              {step === 2 && (
+                <Step2
+                  data={application}
+                  onChange={(p) => setApplication((a) => ({ ...a, ...p }))}
+                  productId={client.productId}
+                  submitAttempted={step2Attempted}
+                />
+              )}
               {step === 3 && <Step3 client={client} />}
+
               {submitError && <div className={styles.submitError}>{submitError}</div>}
+
               <div className={styles.formActions}>
-                <div>{step > 1 && <button className={styles.btnOutline} onClick={() => setStep((s) => s - 1)}>Back</button>}</div>
+                <div>
+                  {step > 1 && (
+                    <button className={styles.btnOutline} onClick={() => setStep((s) => s - 1)}>Back</button>
+                  )}
+                </div>
                 <div style={{ display: "flex", gap: 10 }}>
                   <button className={styles.btnOutline} onClick={handleCancelClick}>Cancel</button>
                   {step < 3
-                    ? <button className={styles.btnPrimary} onClick={() => setStep((s) => s + 1)}>Next</button>
-                    : <button className={styles.btnPrimary} onClick={handleSubmit} disabled={submitting}>{submitting ? "Submitting…" : "Submit"}</button>
+                    ? <button className={styles.btnPrimary} onClick={handleNext}>Next</button>
+                    : (
+                      <button className={styles.btnPrimary} onClick={handleSubmit} disabled={submitting}>
+                        {submitting ? "Submitting…" : "Submit"}
+                      </button>
+                    )
                   }
                 </div>
               </div>

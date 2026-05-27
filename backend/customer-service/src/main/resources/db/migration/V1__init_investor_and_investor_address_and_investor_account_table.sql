@@ -24,6 +24,7 @@ CREATE TABLE investor_account (
     status      NVARCHAR(20) NOT NULL,
     investor_id BIGINT       NOT NULL,
     product_id  BIGINT       NULL,
+    start_date  DATE,
     created_at  DATETIME2    NOT NULL DEFAULT SYSDATETIME(),
     updated_at  DATETIME2    NOT NULL DEFAULT SYSDATETIME(),
     version     BIGINT       NOT NULL DEFAULT 0,

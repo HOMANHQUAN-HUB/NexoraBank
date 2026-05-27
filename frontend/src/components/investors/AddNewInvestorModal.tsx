@@ -6,7 +6,10 @@ type Props = {
   onClose: () => void;
 };
 
-const PRODUCT_TYPES = ["Managed Fund", "Superannuation", "Term Deposit", "Cash Account"];
+const PRODUCT_TYPES = [
+  { value: "ACCUMULATION", label: "Accumulation" },
+  { value: "PENSION",      label: "Pension" },
+];
 
 export default function AddNewInvestorModal({ onClose }: Props) {
   const [productType, setProductType] = useState("");
@@ -15,7 +18,7 @@ export default function AddNewInvestorModal({ onClose }: Props) {
   const handleNext = () => {
     if (!productType) return;
     onClose();
-    navigate("/investors/add", { state: { productType, investorType: "Individual" } });
+    navigate("/investors/add", { state: { productType } });
   };
 
   return (
@@ -44,14 +47,12 @@ export default function AddNewInvestorModal({ onClose }: Props) {
               >
                 <option value="" disabled>Select</option>
                 {PRODUCT_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
+                  <option key={t.value} value={t.value}>{t.label}</option>
                 ))}
               </select>
-              <span className={styles.selectChevron}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </span>
+              <svg className={styles.selectChevron} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </div>
           </div>
 

@@ -19,6 +19,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "investor_account")
 @Getter
@@ -42,8 +44,17 @@ public class InvestorAccount extends DateAuditable {
     @JoinColumn(name = "investor_id", nullable = false, unique = true)
     private Investor investor;
 
-    @Column(name = "product_id")
+    // Giữ nguyên Long productId nếu cần, thêm insertable=false, updatable=false
+    @Column(name = "product_id", insertable = false, updatable = false)
     private Long productId;
+
+    // Relation dùng @JoinColumn bình thường
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id")
+    private Product product;
+
+    @Column(name = "start_date")
+    private LocalDate startDate;
 
     @Override
     public boolean equals(Object o) {
