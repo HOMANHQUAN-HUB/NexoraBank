@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import styles from "./Investors.module.css";
+import styles from "./../investors/Investors.module.css";
 
 type Props = {
   onClose: () => void;

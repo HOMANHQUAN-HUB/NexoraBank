@@ -12,6 +12,8 @@ import {
   patchInvestor,
   exportInvestorAccountsCSV,
 } from "../services/investorMaintenanceService";
+import CalendarIcon from "../components/icons/CalendarIcon";
+import { dateToStr, strToDate } from "../utils/dateUtils";
 
 /* ─── Constants ─────────────────────────────────────────────────── */
 const CONTACT_METHOD_OPTIONS = [
@@ -33,37 +35,17 @@ const ROWS_OPTIONS = [5, 10, 20];
 /* ─── Helpers ───────────────────────────────────────────────────── */
 function fmtBalance(n: number): string { return n.toFixed(2); }
 
-function strToDate(s: string): Date | null {
-  if (!s) return null;
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, m - 1, d);
-}
-function dateToStr(d: Date | null): string {
-  if (!d) return "";
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 function buildFullName(inv: InvestorDetail): string {
   const t = inv.title ? inv.title.charAt(0) + inv.title.slice(1).toLowerCase() + ". " : "";
   return `${t}${inv.givenName} ${inv.surname}`;
 }
-function contactLabel(val: string): string {
-  return CONTACT_METHOD_OPTIONS.find((o) => o.value === val)?.label ?? val;
-}
 
 /* ─── DateInput ─────────────────────────────────────────────────── */
-const CALENDAR_ICON = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
-);
-
 const DateInput = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }>(
   ({ hasError, ...props }, ref) => (
     <div className={styles.dateInputWrap}>
       <input ref={ref} {...props} className={`${styles.input} ${hasError ? styles.inputError : ""}`} />
-      <span className={styles.calIcon}>{CALENDAR_ICON}</span>
+      <span className={styles.calIcon}><CalendarIcon /></span>
     </div>
   )
 );

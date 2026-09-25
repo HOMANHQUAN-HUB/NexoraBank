@@ -1,0 +1,6 @@
+givenName,surname,dob,status,title,gender,retirementAge,tfn,email,primaryPhone,bestContactMethod,nextContactMethod,mobile,secondPhone,streetNumber,streetName1,streetName2,city,propertyName,district,postCode,productId,accountStartDate
+John,Smith,1985-04-12,ACTIVE,MR,MALE,65,123456789,john.smith@example.com,0298765432,EMAIL,PHONE,0412345678,0298765433,42,George Street,,Sydney,,Sydney,2000,1,2026-01-15
+Emily,Nguyen,1990-11-03,ACTIVE,MS,FEMALE,60,234567890,emily.nguyen@example.com,0398765432,PHONE,EMAIL,0423456789,,15,Collins Street,Unit 3B,Melbourne,Collins Tower,Melbourne,3000,2,2026-02-01
+David,Tran,1978-07-22,ACTIVE,MR,MALE,65,345678901,david.tran@example.com,0723456789,EMAIL,EMAIL,0434567890,0723456790,7,Queen Street,,Brisbane,,Brisbane,4000,,
+Sarah,Lee,2005-01-01,ACTIVE,MISS,FEMALE,65,456789012,sarah.lee@example.com,0812345678,PHONE,PHONE,0445678901,,88,Adelaide Terrace,,Perth,,Perth,6000,1,2026-03-10
+Michael,,1988-09-30,ACTIVE,MR,MALE,65,89012,invalid-email-format,,PHONE,PHONE,,,,,,,,,,,

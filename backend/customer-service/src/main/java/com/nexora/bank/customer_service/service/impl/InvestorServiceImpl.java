@@ -6,6 +6,7 @@ import com.nexora.bank.customer_service.dto.investor.request.InvestmentAllocatio
 import com.nexora.bank.customer_service.dto.investor.request.InvestorSearchRequestDto;
 import com.nexora.bank.customer_service.dto.investor.response.CreateInvestorResponse;
 import com.nexora.bank.customer_service.dto.investor.response.InvestorResponseDto;
+import com.nexora.bank.customer_service.dto.investor.response.OnboardInvestorsResponse;
 import com.nexora.bank.customer_service.entity.investor.*;
 import com.nexora.bank.customer_service.enums.common.Gender;
 import com.nexora.bank.customer_service.enums.common.Status;
@@ -17,13 +18,27 @@ import com.nexora.bank.customer_service.repository.investor.*;
 import com.nexora.bank.customer_service.service.InvestorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +50,9 @@ public class InvestorServiceImpl implements InvestorService {
     private static final BigDecimal HUNDRED = new BigDecimal("100.000000");
     private static final int STRATEGY_SCALE = 6;
 
+    private static final DateTimeFormatter TS_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS");
+    private static final Path ONBOARDING_UPLOAD_DIR = Paths.get("uploads", "investor-onboarding");
+
     private final InvestorMapper investorMapper;
     private final InvestorRepository investorRepository;
     private final InvestorAddressRepository investorAddressRepository;
@@ -43,6 +61,12 @@ public class InvestorServiceImpl implements InvestorService {
     private final ProductRepository productRepository;
     private final InvestmentRepository investmentRepository;
     private final UnitPriceRepository unitPriceRepository;
+
+    // Spring Batch: JobLauncher chạy job, Job là bean investorOnboardingJob khai báo trong
+    // InvestorOnboardingBatchConfig. @Qualifier cần thiết nếu context có nhiều Job bean khác.
+    private final JobLauncher jobLauncher;
+    @Qualifier("investorOnboardingJob")
+    private final Job investorOnboardingJob;
 
     @Override
     @Transactional(readOnly = true)
@@ -118,6 +142,44 @@ public class InvestorServiceImpl implements InvestorService {
                 account.getId(),
                 "Investor created successfully."
         );
+    }
+
+    @Override
+    public OnboardInvestorsResponse onboardInvestorsFromCsv(MultipartFile file) throws IOException {
+        if (file.isEmpty()) {
+            throw new RuntimeException("File CSV trống");
+        }
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.toLowerCase().endsWith(".csv")) {
+            throw new RuntimeException("Chỉ chấp nhận file .csv");
+        }
+
+        // Lưu file upload vào thư mục riêng, đặt tên theo timestamp để không đè file cũ
+        // và để mỗi lần gọi là 1 JobInstance mới (tránh JobInstanceAlreadyCompleteException).
+        Files.createDirectories(ONBOARDING_UPLOAD_DIR);
+        String storedFileName = LocalDateTime.now().format(TS_FORMAT) + "-" + originalFilename;
+        Path storedFilePath = ONBOARDING_UPLOAD_DIR.resolve(storedFileName);
+        Files.copy(file.getInputStream(), storedFilePath, StandardCopyOption.REPLACE_EXISTING);
+
+        JobParameters jobParameters = new JobParametersBuilder()
+                .addString("filePath", storedFilePath.toAbsolutePath().toString())
+                .addLocalDateTime("launchedAt", LocalDateTime.now())
+                .toJobParameters();
+
+        try {
+            JobExecution execution = jobLauncher.run(investorOnboardingJob, jobParameters);
+            log.info("Investor onboarding job launched. executionId={}, status={}, file={}",
+                    execution.getId(), execution.getStatus(), storedFilePath);
+
+            return new OnboardInvestorsResponse(
+                    execution.getId(),
+                    execution.getStatus().toString(),
+                    storedFilePath.toString()
+            );
+        } catch (Exception e) {
+            // JobExecutionAlreadyRunningException, JobRestartException, JobInstanceAlreadyCompleteException...
+            throw new RuntimeException("Không thể launch job onboard investor: " + e.getMessage(), e);
+        }
     }
 
     // ── Private helpers ──────────────────────────────────────

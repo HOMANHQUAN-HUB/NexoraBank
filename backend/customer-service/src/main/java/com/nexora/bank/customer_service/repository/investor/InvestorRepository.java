@@ -74,4 +74,6 @@ public interface InvestorRepository extends JpaRepository<Investor, Long> {
             @Param("activeOnly")   boolean activeOnly,
             Pageable pageable
     );
+
+    boolean existsByTaxFileNumber(String taxFileNumber);
 }

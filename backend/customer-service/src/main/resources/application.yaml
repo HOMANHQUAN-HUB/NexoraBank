@@ -24,6 +24,12 @@ spring:
       enabled: true        # bật UI test tại /graphiql
     path: /graphql
 
+  batch:
+    jdbc:
+      initialize-schema: never   # để Flyway quản lý schema BATCH_*, tránh Spring Batch tự chạy DDL lúc start
+    job:
+      enabled: false
+
 app:
   cors:
     allowed-origins:

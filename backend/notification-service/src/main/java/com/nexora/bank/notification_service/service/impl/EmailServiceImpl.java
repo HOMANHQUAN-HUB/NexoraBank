@@ -1,5 +1,7 @@
 package com.nexora.bank.notification_service.service.impl;
 
+import com.nexora.bank.notification_service.model.NotificationLog;
+import com.nexora.bank.notification_service.repository.NotificationLogRepository;
 import com.nexora.bank.notification_service.service.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -13,7 +15,10 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Recover;
 import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
+
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -24,6 +29,7 @@ import org.springframework.stereotype.Service;
 public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
+    private final NotificationLogRepository notificationLogRepository;
     private String fromEmail;
     private String fromName;
 
@@ -40,8 +46,10 @@ public class EmailServiceImpl implements EmailService {
     )
     @Override
     public void sendWelcomeEmail(String email, String username) {
-        log.info("[Thread: {}] Starting to send welcome email to {}",
-                Thread.currentThread().getName(), email);
+        int attempt = currentAttemptNumber();
+
+        log.info("[Thread: {}] Starting to send welcome email to {} (attempt {})",
+                Thread.currentThread().getName(), email, attempt);
 
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -57,6 +65,8 @@ public class EmailServiceImpl implements EmailService {
             log.info("[Thread: {}] Welcome email sent successfully to {}",
                     Thread.currentThread().getName(), email);
 
+            saveLog(email, "SENT", null, attempt);
+
         } catch (MessagingException e) {
             log.error("[Thread: {}] Failed to send welcome email to {}: {}",
                     Thread.currentThread().getName(), email, e.getMessage());
@@ -64,13 +74,37 @@ public class EmailServiceImpl implements EmailService {
         } catch (Exception e) {
             log.error("[Thread: {}] Unexpected error while sending email to {}: {}",
                     Thread.currentThread().getName(), email, e.getMessage(), e);
+            saveLog(email, "FAILED", e.getMessage(), attempt);
         }
     }
 
     @Recover
     public void recoverSendWelcomeEmail(RuntimeException e, String email, String username) {
         log.error("All retry attempts exhausted. Failed to send welcome email to {}: {}", email, e.getMessage());
+        saveLog(email, "FAILED", e.getMessage(), 3);
         throw new RuntimeException("Unexpected email error", e);
+    }
+
+    private void saveLog(String email, String status, String errorMessage, int attemptCount) {
+        NotificationLog notificationLog = NotificationLog.builder()
+                .recipientEmail(email)
+                .type("WELCOME_EMAIL")
+                .status(status)
+                .errorMessage(errorMessage)
+                .attemptCount(attemptCount)
+                .createdAt(Instant.now())
+                .sentAt("SENT".equals(status) ? Instant.now() : null)
+                .build();
+
+        log.info(">>> About to save NotificationLog to Mongo: {}", notificationLog);
+        NotificationLog saved = notificationLogRepository.save(notificationLog);
+        log.info(">>> Saved NotificationLog with id: {}", saved.getId());
+    }
+
+    private int currentAttemptNumber() {
+        var context = RetrySynchronizationManager.getContext();
+        // getRetryCount() bắt đầu từ 0 ở lần thử đầu tiên
+        return context != null ? context.getRetryCount() + 1 : 1;
     }
 
     private String buildWelcomeEmailContent(String username) {

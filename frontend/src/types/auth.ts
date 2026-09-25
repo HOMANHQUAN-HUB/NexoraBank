@@ -1,12 +1,24 @@
-export interface LoginFormData {
-  email: string;
+export type LoginResponse = {
+  id: number;
+  accessToken: string;
+  refreshToken: string;
+  username: string;
+  role: string;
+  lastLogin: string;
+};
+
+export type LoginFormData = {
+  username: string;
   password: string;
-}
- 
-export interface LoginResponse {
-  id?: number;
-  accessToken?: string;      
-  username: string;  
-  lastLogin?: string;
-  resetRequired: Boolean;
-}
+};
+
+export type ResetPasswordFormData = {
+  newPassword: string;
+  confirmPassword: string;
+};
+
+export type PasswordRules = {
+  minLength: boolean;
+  hasNumber: boolean;
+  hasLetter: boolean;
+};

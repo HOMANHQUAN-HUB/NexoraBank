@@ -150,9 +150,7 @@ export async function exportInvestorAccountsCSV(investorId: string): Promise<voi
   );
 
   const accounts = await handleResponse<BackendAccountRow[]>(res);
-
   const header = "Account ID,Product,Product Type,Status,Balance,Uncollected Charges,Adviser";
-
   const csvRows = accounts.map((acc) => 
     `${acc.accountId},"${acc.product}","${acc.productType}",${acc.status},${acc.balance.toFixed(2)},${acc.uncollectedCharges.toFixed(2)},"${acc.adviser}"`
   );
