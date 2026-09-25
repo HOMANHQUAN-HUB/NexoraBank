@@ -1,0 +1,6 @@
+givenName,surname,email,tfn,reason
+John,Smith,john.smith@example.com,123456789,"nextContactMethod is invalid: 'PHONE' (allowed values: EMAIL,MOBILE,PRIMARY_PHONE,SECONDARY_PHONE)"
+Emily,Nguyen,emily.nguyen@example.com,234567890,"bestContactMethod is invalid: 'PHONE' (allowed values: EMAIL,MOBILE,PRIMARY_PHONE,SECONDARY_PHONE)"
+David,Tran,david.tran@example.com,345678901,"tfn already exists in the system: 345678901"
+Sarah,Lee,sarah.lee@example.com,456789012,"bestContactMethod is invalid: 'PHONE' (allowed values: EMAIL,MOBILE,PRIMARY_PHONE,SECONDARY_PHONE) | nextContactMethod is invalid: 'PHONE' (allowed values: EMAIL,MOBILE,PRIMARY_PHONE,SECONDARY_PHONE)"
+Michael,,invalid-email-format,89012,"surname is required, currently empty | bestContactMethod is invalid: 'PHONE' (allowed values: EMAIL,MOBILE,PRIMARY_PHONE,SECONDARY_PHONE) | nextContactMethod is invalid: 'PHONE' (allowed values: EMAIL,MOBILE,PRIMARY_PHONE,SECONDARY_PHONE) | email has invalid format: invalid-email-format | tfn must be 8-9 digits: 89012 | streetName1 is required, currently empty | city is required, currently empty | district is required, currently empty | postCode is required, currently empty"

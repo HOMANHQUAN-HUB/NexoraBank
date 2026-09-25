@@ -2,6 +2,10 @@ spring:
   application:
     name: NexoraBank Notification Service
 
+  data:
+    mongodb:
+      uri: ${DB_CONNECTION_STRING:SETME}
+
   profiles:
     active: dev
 

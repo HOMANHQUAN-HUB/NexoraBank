@@ -1,15 +1,67 @@
+name: nexora
+
+networks:
+  nexora-net:
+    name: nexora-net
+    driver: bridge
+
 services:
-  postgresql:
+  # Auth & Customers
+  nexora-sqlserver:
+    image: mcr.microsoft.com/mssql/server:latest
+    container_name: nexora-sqlserver
+    ports:
+      - "1434:1433"
+    environment:
+      ACCEPT_EULA: Y
+      SA_PASSWORD: "Quan#1812@2000"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - nexora-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'Quan#1812@2000' -Q 'SELECT 1' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # Transactions
+  nexora-oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: nexora-oracle
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: "Quan#1812@2000"
+      APP_USER: homanhquan1812
+      APP_USER_PASSWORD: "Quan#1812@2000"
+      ORACLE_DATABASE: nexora_transaction
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+    networks:
+      - nexora-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # Products
+  nexora-postgresql:
     image: postgres:latest
-    container_name: postgresql
+    container_name: nexora-postgresql
     ports:
       - "5433:5432"
     environment:
       POSTGRES_USER: homanhquan1812
-      POSTGRES_PASSWORD: Quan#1812@2000
+      POSTGRES_PASSWORD: "Quan#1812@2000"
       POSTGRES_DB: postgres
     volumes:
       - postgres_data:/var/lib/postgresql
+    networks:
+      - nexora-net
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U homanhquan1812"]
@@ -17,26 +69,30 @@ services:
       timeout: 5s
       retries: 5
 
-  sql-server:
-    image: mcr.microsoft.com/mssql/server:latest
-    container_name: sql-server
+  # Notifications
+  nexora-mongo:
+    image: mongo:latest
+    container_name: nexora-mongo
     ports:
-      - "1434:1433"
+      - "27017:27017"
     environment:
-      ACCEPT_EULA: Y
-      SA_PASSWORD: Quan#1812@2000
+      MONGO_INITDB_ROOT_USERNAME: homanhquan1812
+      MONGO_INITDB_ROOT_PASSWORD: "Quan#1812@2000"
+      MONGO_INITDB_DATABASE: nexora_notification
     volumes:
-      - sqlserver_data:/var/opt/mssql
+      - mongo_data:/data/db
+    networks:
+      - nexora-net
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Quan#1812@2000 -Q 'SELECT 1' || exit 1"]
-      interval: 15s
-      timeout: 10s
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
       retries: 5
 
-  rabbitmq:
+  nexora-rabbitmq:
     image: rabbitmq:3-management
-    container_name: rabbitmq
+    container_name: nexora-rabbitmq
     ports:
       - "15672:15672"
       - "5672:5672"
@@ -45,6 +101,8 @@ services:
       RABBITMQ_DEFAULT_PASS: guest
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - nexora-net
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
@@ -52,13 +110,15 @@ services:
       timeout: 5s
       retries: 5
 
-  my-redis:
+  nexora-redis:
     image: redis:latest
-    container_name: my-redis
+    container_name: nexora-redis
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    networks:
+      - nexora-net
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -69,5 +129,7 @@ services:
 volumes:
   postgres_data:
   sqlserver_data:
+  oracle_data:
   rabbitmq_data:
   redis_data:
+  mongo_data:

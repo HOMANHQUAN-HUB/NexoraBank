@@ -6,41 +6,18 @@ import MenuOverlay from "../components/layout/MenuOverlay";
 import styles from "./AddNewInvestor.module.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import CalendarIcon from "../components/icons/CalendarIcon";
+import SearchIcon from "../components/icons/SearchIcon";
+import UnsavedDialogModal from "../components/modals/UnsavedDialogModal";
+import { strToDate, dateToStr } from "../utils/dateUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
-
-function strToDate(s: string): Date | null {
-  if (!s) return null;
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, m - 1, d);
-}
-function dateToStr(d: Date | null): string {
-  if (!d) return "";
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
-const CALENDAR_ICON = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
-);
-const SEARCH_ICON = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
-);
 
 const DateInput = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }>(
   ({ hasError, ...props }, ref) => (
     <div className={styles.dateInputWrap}>
       <input ref={ref} {...props} className={`${styles.input} ${hasError ? styles.inputError : ""}`} />
-      <span className={styles.calIcon}>{CALENDAR_ICON}</span>
+      <span className={styles.calIcon}><CalendarIcon /></span>
     </div>
   )
 );
@@ -65,14 +42,30 @@ const CONTACT_METHOD_OPTIONS = [
 ];
 
 interface ClientDetails {
-  productId: number | null; productLabel: string; startDate: string;
-  title: string; givenNames: string; surname: string; gender: string;
-  dateOfBirth: string; retirementAge: string; taxFileNumber: string;
-  email: string; primaryPhone: string; preferredContactMethod: string;
-  mobile: string; secondaryPhone: string; nextBestContactMethod: string;
-  country: string; streetNumber: string; townCity: string;
-  propertyName: string; streetName1: string; streetName2: string;
-  district: string; postCode: string;
+  productId: number | null; 
+  productLabel: string; 
+  startDate: string;
+  title: string; 
+  givenNames: string; 
+  surname: string; 
+  gender: string;
+  dateOfBirth: string; 
+  retirementAge: string; 
+  taxFileNumber: string;
+  email: string; 
+  primaryPhone: string; 
+  preferredContactMethod: string;
+  mobile: string; 
+  secondaryPhone: string; 
+  nextBestContactMethod: string;
+  country: string; 
+  streetNumber: string; 
+  townCity: string;
+  propertyName: string; 
+  streetName1: string; 
+  streetName2: string;
+  district: string; 
+  postCode: string;
 }
 interface InvestmentRow {
   id: string; investmentId: number | null; investmentLabel: string; strategyPct: string;
@@ -187,7 +180,7 @@ function ProductTypeahead({ value, label, onChange, hasError, productTypeFilter 
           onFocus={() => setOpen(true)}
           autoComplete="off"
         />
-        <span className={styles.searchIcon}>{SEARCH_ICON}</span>
+        <span className={styles.searchIcon}><SearchIcon /></span>
       </div>
       <DropdownPortal anchorRef={ref} open={open}>
         {loading && <div className={styles.dropdownItem}>Loading…</div>}
@@ -258,7 +251,7 @@ function InvestmentTypeahead({ value, label, productId, onChange, hasError }: {
           onFocus={() => { if (productId) { fetchOptions(query); setOpen(true); } }}
           autoComplete="off"
         />
-        <span className={styles.searchIcon}>{SEARCH_ICON}</span>
+        <span className={styles.searchIcon}><SearchIcon /></span>
       </div>
       <DropdownPortal anchorRef={ref} open={open && !!productId}>
         {loading && <div className={styles.dropdownItem}>Loading…</div>}
@@ -283,22 +276,6 @@ function InvestmentTypeahead({ value, label, productId, onChange, hasError }: {
 
 function sumPct(rows: InvestmentRow[]): number {
   return rows.reduce((acc, r) => { const n = parseFloat(r.strategyPct); return acc + (isNaN(n) ? 0 : n); }, 0);
-}
-
-function UnsavedDialog({ onStay, onDiscard }: { onStay: () => void; onDiscard: () => void }) {
-  return (
-    <div className={styles.dialogOverlay}>
-      <div className={styles.dialogBox}>
-        <h3 className={styles.dialogTitle}>Unsaved changes</h3>
-        <p className={styles.dialogMsg}>Any unsaved changes will be lost.</p>
-        <p className={styles.dialogMsg}>Are you sure you want to cancel?</p>
-        <div className={styles.dialogActions}>
-          <button className={styles.btnOutline} onClick={onStay}>Stay on Page</button>
-          <button className={styles.btnPrimary} onClick={onDiscard}>Discard changes</button>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function StepIndicator({ step }: { step: number }) {
@@ -965,7 +942,7 @@ const handleSubmit = async () => {
           </div>
         </div>
       </div>
-      {showUnsaved && <UnsavedDialog onStay={() => setShowUnsaved(false)} onDiscard={handleDiscard} />}
+      {showUnsaved && <UnsavedDialogModal onStay={() => setShowUnsaved(false)} onDiscard={handleDiscard} />}
       <MenuOverlay visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </div>
   );

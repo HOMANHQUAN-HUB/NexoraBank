@@ -1,11 +1,10 @@
 // src/components/auth/LoginForm.tsx
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./LoginForm.module.css";
- 
-export type LoginFormData = {
-  username: string;
-  password: string;
-};
+import EyeOffIcon from "../icons/EyeOffIcon";
+import EyeOnIcon from "../icons/EyeOnIcon";
+import InfoIcon from "../icons/InfoIcon";
+import type { LoginFormData } from "../../types/auth";
  
 type Props = {
   onSubmit: (data: LoginFormData) => Promise<void> | void;
@@ -21,7 +20,10 @@ export default function LoginForm({
   onForgotPassword,
 }: Props) {
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState<LoginFormData>({ username: "", password: "" });
+  const [form, setForm] = useState<LoginFormData>({ 
+    username: "", 
+    password: "" 
+  });
   const [fieldErrors, setFieldErrors] = useState<{
     username?: string;
     password?: string;
@@ -144,27 +146,9 @@ export default function LoginForm({
                 }}
               >
                 {showPassword ? (
-                  // Eye-off
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path d="M3 3l18 18" stroke="currentColor" strokeWidth="2" />
-                    <path
-                      d="M10.5 10.7C10.2 11.1 10 11.6 10 12c0 1.1.9 2 2 2 .4 0 .9-.2 1.3-.5"
-                      stroke="currentColor" strokeWidth="2"
-                    />
-                    <path
-                      d="M12 5c-5.5 0-9 5.5-9 7 0 .5 1.8 3.2 4.9 4.9M21 12c0-.8-2.1-5.8-7.5-6.8"
-                      stroke="currentColor" strokeWidth="2"
-                    />
-                  </svg>
+                  <EyeOffIcon />
                 ) : (
-                  // Eye
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"
-                      stroke="currentColor" strokeWidth="2"
-                    />
-                    <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
-                  </svg>
+                  <EyeOnIcon />
                 )}
               </button>
             </div>
@@ -195,11 +179,7 @@ export default function LoginForm({
                 Contact your admin to reset password
               </div>
               <span className={styles.helpIcon} aria-hidden={true}>
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                  <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/>
-                  <path d="M8 7v4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  <circle cx="8" cy="5" r="0.75" fill="currentColor"/>
-                </svg>
+                <InfoIcon />
               </span>
             </div>
  

@@ -8,6 +8,7 @@ import com.nexora.bank.customer_service.dto.investor.response.AccountRowResponse
 import com.nexora.bank.customer_service.dto.investor.response.CreateInvestorResponse;
 import com.nexora.bank.customer_service.dto.investor.response.InvestorDetailResponse;
 import com.nexora.bank.customer_service.dto.investor.response.InvestorResponseDto;
+import com.nexora.bank.customer_service.dto.investor.response.OnboardInvestorsResponse;
 import com.nexora.bank.customer_service.enums.common.Status;
 import com.nexora.bank.customer_service.service.InvestorMaintenanceService;
 import com.nexora.bank.customer_service.service.InvestorService;
@@ -26,7 +27,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -93,6 +96,20 @@ public class InvestorController {
     ) {
         CreateInvestorResponse response = investorService.createInvestor(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /**
+     * POST /api/v1/customer/investor/onboard
+     * Upload CSV -> launch Spring Batch job (investorOnboardingJob) để onboard hàng loạt.
+     * Job chạy đồng bộ (jobLauncher.run block), nên response chỉ trả về sau khi job chạy xong.
+     */
+    @Operation(summary = "Bulk onboard investors from a CSV file via Spring Batch")
+    @PostMapping(value = "/onboard", consumes = "multipart/form-data")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+    public ResponseEntity<OnboardInvestorsResponse> onboardInvestorsFromCsv(
+            @RequestParam("file") MultipartFile file
+    ) throws IOException {
+        return ResponseEntity.accepted().body(investorService.onboardInvestorsFromCsv(file));
     }
 
     @Operation(summary = "Get investor detail by ID")

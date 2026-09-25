@@ -3,7 +3,7 @@ spring:
     url: ${DB_CONNECTION_STRING:SETME}
     username: ${DB_USERNAME:SETME}
     password: ${DB_PASSWORD:SETME}
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: oracle.jdbc.OracleDriver
 
 jwt:
   secret: ${JWT_SECRET:SETME}

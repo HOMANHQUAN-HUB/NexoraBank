@@ -1,11 +1,11 @@
-import styles from "./Investors.module.css";
+import styles from "./../investors/Investors.module.css";
 
 type Props = {
   onCancel: () => void;
   onContinue: () => void;
 };
 
-export default function EmptySearchConfirm({ onCancel, onContinue }: Props) {
+export default function EmptySearchModal({ onCancel, onContinue }: Props) {
   return (
     <div className={styles.modalOverlay} onClick={onCancel}>
       <div className={styles.confirmPanel} onClick={(e) => e.stopPropagation()}>

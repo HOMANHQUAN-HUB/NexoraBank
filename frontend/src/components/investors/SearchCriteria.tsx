@@ -1,21 +1,10 @@
 import type { InvestorSearchParams } from "../../types/investor";
+import { dateToStr, strToDate } from "../../utils/dateUtils";
+import CalendarIcon from "../icons/CalendarIcon";
+import { ChevronDownIcon, ChevronUpIcon } from "../icons/ChevronIcon";
 import styles from "./Investors.module.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-
-function strToDate(s?: string): Date | null {
-  if (!s) return null;
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function dateToStr(d: Date | null): string {
-  if (!d) return "";
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`; // gửi lên backend dạng yyyy-MM-dd
-}
 
 type Props = {
   params: InvestorSearchParams;
@@ -25,27 +14,6 @@ type Props = {
   collapsed: boolean;
   onToggle: () => void;
 };
-
-const CALENDAR_ICON = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
-);
-
-const CHEVRON_DOWN = (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <polyline points="6 9 12 15 18 9" />
-  </svg>
-);
-
-const CHEVRON_UP = (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <polyline points="18 15 12 9 6 15" />
-  </svg>
-);
 
 export default function SearchCriteria({ params, onChange, onRetrieve, onClear, collapsed, onToggle }: Props) {
   const set = (key: keyof InvestorSearchParams, value: string | boolean) =>
@@ -59,7 +27,7 @@ export default function SearchCriteria({ params, onChange, onRetrieve, onClear, 
     <div className={styles.card}>
       <div className={styles.cardHeader} onClick={onToggle}>
         <span className={styles.cardTitle}>Search Criteria</span>
-        <span className={styles.chevron}>{collapsed ? CHEVRON_DOWN : CHEVRON_UP}</span>
+        <span className={styles.chevron}>{collapsed ? <ChevronDownIcon /> : <ChevronUpIcon />}</span>
       </div>
 
       {!collapsed && (
@@ -139,7 +107,7 @@ export default function SearchCriteria({ params, onChange, onRetrieve, onClear, 
                     className={styles.input}
                     maxDate={strToDate(params.dobTo) ?? undefined}
                   />
-                  <span className={styles.calIcon}>{CALENDAR_ICON}</span>
+                  <span className={styles.calIcon}><CalendarIcon /></span>
                 </div>
                 <span className={styles.dateTo}>to</span>
                 <div className={styles.dateInputWrap}>
@@ -157,7 +125,7 @@ export default function SearchCriteria({ params, onChange, onRetrieve, onClear, 
                     className={styles.input}
                     minDate={strToDate(params.dobFrom) ?? undefined}
                   />
-                  <span className={styles.calIcon}>{CALENDAR_ICON}</span>
+                  <span className={styles.calIcon}><CalendarIcon /></span>
                 </div>
               </div>
             </div>
