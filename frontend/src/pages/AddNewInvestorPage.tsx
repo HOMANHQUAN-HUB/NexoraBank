@@ -1,4 +1,4 @@
-import { useState, useCallback, forwardRef, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import ReactDOM from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar";
@@ -6,85 +6,13 @@ import MenuOverlay from "../components/layout/MenuOverlay";
 import styles from "./AddNewInvestor.module.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import CalendarIcon from "../components/icons/CalendarIcon";
 import SearchIcon from "../components/icons/SearchIcon";
 import UnsavedDialogModal from "../components/modals/UnsavedDialogModal";
 import { strToDate, dateToStr } from "../utils/dateUtils";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
-
-const DateInput = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }>(
-  ({ hasError, ...props }, ref) => (
-    <div className={styles.dateInputWrap}>
-      <input ref={ref} {...props} className={`${styles.input} ${hasError ? styles.inputError : ""}`} />
-      <span className={styles.calIcon}><CalendarIcon /></span>
-    </div>
-  )
-);
-
-// ── Types ────────────────────────────────────────────────────────────────────
-interface ProductNode {
-  productId: number;
-  productName: string;
-  productShortCode: string;
-  productType: "ACCUMULATION" | "PENSION";
-  displayLabel: string;
-}
-interface ProductGroupNode { groupId: number; groupName: string; products: ProductNode[]; }
-interface ProductTreeResponse { fundId: number; fundName: string; groups: ProductGroupNode[]; }
-interface InvestmentOption { investmentId: number; investmentName: string; displayLabel: string; }
-
-const CONTACT_METHOD_OPTIONS = [
-  { value: "EMAIL",           label: "Email" },
-  { value: "MOBILE",          label: "Mobile" },
-  { value: "PRIMARY_PHONE",   label: "Primary Phone" },
-  { value: "SECONDARY_PHONE", label: "Secondary Phone" },
-];
-
-interface ClientDetails {
-  productId: number | null; 
-  productLabel: string; 
-  startDate: string;
-  title: string; 
-  givenNames: string; 
-  surname: string; 
-  gender: string;
-  dateOfBirth: string; 
-  retirementAge: string; 
-  taxFileNumber: string;
-  email: string; 
-  primaryPhone: string; 
-  preferredContactMethod: string;
-  mobile: string; 
-  secondaryPhone: string; 
-  nextBestContactMethod: string;
-  country: string; 
-  streetNumber: string; 
-  townCity: string;
-  propertyName: string; 
-  streetName1: string; 
-  streetName2: string;
-  district: string; 
-  postCode: string;
-}
-interface InvestmentRow {
-  id: string; investmentId: number | null; investmentLabel: string; strategyPct: string;
-}
-interface ApplicationDetails { addInvestments: boolean; investments: InvestmentRow[]; }
-
-const DEFAULT_CLIENT: ClientDetails = {
-  productId: null, productLabel: "", startDate: "",
-  title: "", givenNames: "", surname: "", gender: "",
-  dateOfBirth: "", retirementAge: "65", taxFileNumber: "",
-  email: "", primaryPhone: "", preferredContactMethod: "EMAIL",
-  mobile: "", secondaryPhone: "", nextBestContactMethod: "MOBILE",
-  country: "Australia", streetNumber: "", townCity: "",
-  propertyName: "", streetName1: "", streetName2: "", district: "", postCode: "",
-};
-const DEFAULT_APPLICATION: ApplicationDetails = {
-  addInvestments: false,
-  investments: [{ id: crypto.randomUUID(), investmentId: null, investmentLabel: "", strategyPct: "" }],
-};
+import { type ProductTreeResponse, type ProductNode, type InvestmentOption, type InvestmentRow, type ClientDetails, type ApplicationDetails, 
+  DEFAULT_CLIENT, DEFAULT_APPLICATION, CONTACT_METHOD_OPTIONS
+} from "../types/investor";
+import { DateInput } from "../components/common/DateInput";
 
 // ── Portal Dropdown ───────────────────────────────────────────────────────────
 function DropdownPortal({
@@ -139,7 +67,7 @@ function ProductTypeahead({ value, label, onChange, hasError, productTypeFilter 
 
   useEffect(() => {
     setLoading(true);
-    fetch(`${API_BASE}/api/v1/customer/products/tree`)
+    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/v1/customer/products/tree`)
       .then((r) => r.json())
       .then((data: ProductTreeResponse[]) => setTree(data))
       .catch(console.error)
@@ -231,7 +159,7 @@ function InvestmentTypeahead({ value, label, productId, onChange, hasError }: {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       setLoading(true);
-      fetch(`${API_BASE}/api/v1/customer/investments/search?productId=${productId}&query=${encodeURIComponent(q)}`)
+      fetch(`${import.meta.env.VITE_API_BASE_URL}/api/v1/customer/investments/search?productId=${productId}&query=${encodeURIComponent(q)}`)
         .then((r) => r.json())
         .then((data: InvestmentOption[]) => setOptions(data))
         .catch(console.error)
@@ -847,7 +775,7 @@ const handleSubmit = async () => {
   setSubmitError(null);
 
   try {
-    const res = await fetch(`${API_BASE}/api/v1/customer/investor`, {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/v1/customer/investor`, {
       method: "POST",
       headers: { 
         "Content-Type": "application/json",

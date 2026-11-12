@@ -1,4 +1,3 @@
-// ─── Investor Account Detail (for page header) ─────────────────────────────
 export interface InvestorAccountHeader {
   investorAccountId: string;
   investorId: string;
@@ -11,7 +10,6 @@ export interface InvestorAccountHeader {
   status: "ACTIVE" | "INACTIVE";
 }
 
-// ─── Dashboard – Investments list ───────────────────────────────────────────
 export interface InvestmentRow {
   id: number;
   name: string;
@@ -22,7 +20,6 @@ export interface InvestmentRow {
   priceDate: string;             // "yyyy-MM-dd"
 }
 
-// ─── Account – Details ───────────────────────────────────────────────────────
 export interface InvestorAccountDetail {
   fundId: number;
   fundName: string;
@@ -38,11 +35,39 @@ export interface AccountDetailPatchPayload {
   startDate: string;
 }
 
-// ─── Investments – Details (editable strategy) ──────────────────────────────
-export interface InvestmentDetailRow extends InvestmentRow {
-  // strategy is editable in this tab
-}
-
 export interface InvestmentsPatchPayload {
   investments: Array<{ id: number; strategy: number }>;
+}
+
+export interface BackendAccountHeader {
+  investorAccountId: number;
+  investorId: number;
+  investorTitle: string | null;
+  investorGivenName: string;
+  investorSurname: string;
+  productName: string;
+  totalBalance: number;
+  currency: string;
+  status: "ACTIVE" | "INACTIVE";
+}
+
+export interface BackendInvestmentRow {
+  id: number;
+  name: string;
+  strategy: number;
+  balance: number;
+  units: number;
+  price: number;
+  priceDate: string;
+}
+
+export interface BackendAccountDetail {
+  fundId: number;
+  fundName: string;
+  productId: number;
+  productName: string;
+  productGroupId: number;
+  productGroupName: string;
+  creationDate: string;
+  startDate: string;
 }

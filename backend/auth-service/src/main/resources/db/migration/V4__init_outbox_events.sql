@@ -1,0 +1,8 @@
+CREATE TABLE outbox_events (
+    id UNIQUEIDENTIFIER NOT NULL,
+    event_type VARCHAR(100) NOT NULL,
+    payload NVARCHAR(MAX) NOT NULL,
+    published BIT NOT NULL DEFAULT 0,
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT PK_outbox_events PRIMARY KEY (id)
+);

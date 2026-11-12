@@ -1,4 +1,3 @@
-// src/pages/ResetPasswordPage.tsx
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ResetPasswordForm from "../components/auth/ResetPasswordForm";

@@ -1,4 +1,3 @@
-// investorMaintenance.ts
 export interface InvestorDetail {
   investorId: string;
   title: string | null;

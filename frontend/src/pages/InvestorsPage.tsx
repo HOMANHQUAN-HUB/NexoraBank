@@ -7,20 +7,8 @@ import SearchResults from "../components/investors/SearchResults";
 import AddNewInvestorModal from "../components/modals/AddNewInvestorModal";
 import EmptySearchConfirm from "../components/modals/EmptySearchModal";
 import { searchInvestors } from "../services/investorService";
-import type { Investor, InvestorSearchParams } from "../types/investor";
+import { DEFAULT_PARAMS, type Investor, type InvestorSearchParams, type ResultState } from "../types/investor";
 import styles from "../components/investors/Investors.module.css";
-
-const DEFAULT_PARAMS: InvestorSearchParams = {
-  investorId: "",
-  investorName: "",
-  investorStatus: "All",
-  investorAccountId: "",
-  dobFrom: "",
-  dobTo: "",
-  hasActiveAccountOnly: false,
-  email: "",
-  postcode: "",
-};
 
 function isEmptySearch(params: InvestorSearchParams): boolean {
   return (
@@ -42,8 +30,7 @@ export default function InvestorsPage() {
   const [params, setParams] = useState<InvestorSearchParams>(DEFAULT_PARAMS);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showAddNew, setShowAddNew] = useState(false);
-
-  const [resultState, setResultState] = useState<"idle" | "loading" | "done" | "empty">("idle");
+  const [resultState, setResultState] = useState<ResultState>("idle");
   const [investors, setInvestors] = useState<Investor[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(1);

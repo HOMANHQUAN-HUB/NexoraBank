@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, forwardRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -19,25 +19,16 @@ import {
   exportInvestmentAccountsCSV,
   deleteInvestorAccountInvestment,
 } from "../services/investorAccountMaintenanceService";
-import CalendarIcon from "../components/icons/CalendarIcon";
 import SearchIcon from "../components/icons/SearchIcon";
 import TrashIcon from "../components/icons/TrashIcon";
 import { strToDate, dateToStr } from "../utils/dateUtils";
+import { fmt2, fmt6, fmtDate, fmtPct2, fmtPct6 } from "../utils/formatUtils";
+import { DateInput } from "../components/common/DateInput";
+import { CopyableId } from "../components/common/CopyableId";
 
 /* ─── Constants ─────────────────────────────────────────────────── */
 const ROWS_OPTIONS = [5, 10, 20];
 const MIN_DATE = new Date("1900-01-01");
-
-/* ─── Helpers ───────────────────────────────────────────────────── */
-function fmt2(n: number): string { return n.toFixed(2); }
-function fmt6(n: number): string { return n.toFixed(6); }
-function fmtPct2(n: number): string { return n.toFixed(2) + "%"; }
-function fmtPct6(n: number): string { return n.toFixed(6) + "%"; }
-function fmtDate(s: string): string {
-  if (!s) return "-";
-  const [y, m, d] = s.split("-");
-  return `${d}/${m}/${y}`;
-}
 
 function buildInvestorFullName(h: InvestorAccountHeader): string {
   const t = h.investorTitle
@@ -46,56 +37,12 @@ function buildInvestorFullName(h: InvestorAccountHeader): string {
   return `${t}${h.investorGivenName} ${h.investorSurname}`;
 }
 
-/* ─── DateInput ─────────────────────────────────────────────────── */
-const DateInput = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }>(
-  ({ hasError, ...props }, ref) => (
-    <div className={styles.dateInputWrap}>
-      <input ref={ref} {...props} className={`${styles.input} ${hasError ? styles.inputError : ""}`} />
-      <span className={styles.calIcon}><CalendarIcon /></span>
-    </div>
-  )
-);
-DateInput.displayName = "DateInput";
-
 /* ─── Shared ────────────────────────────────────────────────────── */
 function StatusBadge({ status }: { status: "ACTIVE" | "INACTIVE" }) {
   return (
     <span className={status === "ACTIVE" ? styles.badgeActive : styles.badgeInactive}>
       {status === "ACTIVE" ? "Active" : "Inactive"}
     </span>
-  );
-}
-
-function CopyableId({ label, id }: { label: string; id: string }) {
-  const [copied, setCopied] = useState(false);
-  const [hovered, setHovered] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard?.writeText(id).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
-
-  return (
-    <div
-      className={styles.investorIdRow}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {label} {id}
-      <button
-        className={styles.copyBtn}
-        onClick={copy}
-        title="Copy ID"
-        style={{ opacity: hovered ? 1 : 0, transition: "opacity 0.15s" }}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <rect x="9" y="9" width="13" height="13" rx="2" />
-          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-        </svg>
-      </button>
-      {copied && <span className={styles.copiedBadge}>Id Copied!</span>}
-    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import type { Investor, InvestorSearchParams, InvestorSearchResponse } from "../types/investor";
+import type { InvestorSearchParams, InvestorSearchResponse } from "../types/investor";
 
 export async function searchInvestors(
   params: InvestorSearchParams,
@@ -20,7 +20,7 @@ export async function searchInvestors(
   query.set("size", String(pageSize));
 
   const token = localStorage.getItem("accessToken");  // ← đổi key
-  const res = await fetch(`http://localhost:8080/api/v1/customer/investor?${query.toString()}`, {  // ← đổi URL
+  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/customer/investor?${query.toString()}`, {  // ← đổi URL
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(8000),
   });
@@ -82,7 +82,7 @@ export async function exportInvestorsCSV(
     query.set("page", String(p));
     query.set("size", String(pageSize));
 
-    const res = await fetch(`http://localhost:8080/api/v1/customer/investor?${query.toString()}`, {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/customer/investor?${query.toString()}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) throw new Error("Export failed");

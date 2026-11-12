@@ -4,8 +4,6 @@ import type {
   InvestorPatchPayload,
 } from "../types/investorMaintenance";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
-
 function authHeader(): HeadersInit {
   const token = localStorage.getItem("accessToken");
   return {
@@ -113,7 +111,7 @@ function mapAccountRow(raw: BackendAccountRow): AccountRow {
 
 export async function getInvestorDetail(investorId: string): Promise<InvestorDetail> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor/${investorId}`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor/${investorId}`,
     { headers: authHeader() }
   );
   return mapInvestorDetail(await handleResponse<BackendInvestorDetail>(res));
@@ -121,7 +119,7 @@ export async function getInvestorDetail(investorId: string): Promise<InvestorDet
 
 export async function getInvestorAccounts(investorId: string): Promise<AccountRow[]> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor/${investorId}/accounts`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor/${investorId}/accounts`,
     { headers: authHeader() }
   );
   const raw = await handleResponse<BackendAccountRow[]>(res);
@@ -133,7 +131,7 @@ export async function patchInvestor(
   payload: InvestorPatchPayload
 ): Promise<InvestorDetail> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor/${investorId}`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor/${investorId}`,
     {
       method: "PATCH",
       headers: authHeader(),
@@ -145,7 +143,7 @@ export async function patchInvestor(
 
 export async function exportInvestorAccountsCSV(investorId: string): Promise<void> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor/${investorId}/accounts`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor/${investorId}/accounts`,
     { headers: authHeader() }
   );
 

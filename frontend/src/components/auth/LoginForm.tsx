@@ -1,10 +1,10 @@
-// src/components/auth/LoginForm.tsx
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./LoginForm.module.css";
 import EyeOffIcon from "../icons/EyeOffIcon";
 import EyeOnIcon from "../icons/EyeOnIcon";
 import InfoIcon from "../icons/InfoIcon";
-import type { LoginFormData } from "../../types/auth";
+import { type LoginFormData, type FieldErrors } from "../../types/auth";
+import { INITIAL_LOGIN_FORM_DATA } from "../../constants/auth";
  
 type Props = {
   onSubmit: (data: LoginFormData) => Promise<void> | void;
@@ -20,19 +20,17 @@ export default function LoginForm({
   onForgotPassword,
 }: Props) {
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState<LoginFormData>({ 
-    username: "", 
-    password: "" 
-  });
-  const [fieldErrors, setFieldErrors] = useState<{
-    username?: string;
-    password?: string;
-  }>({});
- 
+  const [form, setForm] = useState<LoginFormData>(INITIAL_LOGIN_FORM_DATA);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const unameId = useId();
   const passId = useId();
   const unameRef = useRef<HTMLInputElement | null>(null);
   const passRef = useRef<HTMLInputElement | null>(null);
+  const uErr = Boolean(fieldErrors.username);
+  const pErr = Boolean(fieldErrors.password);
+  // Press & hold to show password
+  const handlePressStart = () => setShowPassword(true);
+  const handlePressEnd = () => setShowPassword(false);
  
   useEffect(() => {
     if (errorMessage) {
@@ -43,7 +41,7 @@ export default function LoginForm({
     }
   }, [errorMessage]);
  
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isLoading) return;
  
@@ -57,13 +55,6 @@ export default function LoginForm({
  
     onSubmit(form);
   };
- 
-  // Press & hold to show password
-  const handlePressStart = () => setShowPassword(true);
-  const handlePressEnd = () => setShowPassword(false);
- 
-  const uErr = Boolean(fieldErrors.username);
-  const pErr = Boolean(fieldErrors.password);
  
   return (
     <div className={styles.frame}>

@@ -17,23 +17,35 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Queue welcomeQueue() {
-        return QueueBuilder.durable(WELCOME_QUEUE)
-                .withArgument("x-dead-letter-exchange", "")
-                .withArgument("x-dead-letter-routing-key", WELCOME_DLQ)
+    public Binding welcomeEmailBinding(Queue welcomeEmailQueue, TopicExchange userExchange) {
+        return BindingBuilder.bind(welcomeEmailQueue)
+                .to(userExchange)
+                .with(USER_REGISTERED_ROUTING_KEY);
+    }
+
+    @Bean
+    public Queue welcomeEmailQueue() {
+        return QueueBuilder.durable(WELCOME_EMAIL_QUEUE)
+                .withArgument("x-dead-letter-exchange", WELCOME_EMAIL_DLX)
+                .withArgument("x-dead-letter-routing-key", WELCOME_EMAIL_DLQ_ROUTING_KEY)
                 .build();
     }
 
     @Bean
-    public Queue welcomeDeadLetterQueue() {
-        return QueueBuilder.durable(WELCOME_DLQ).build();
+    public DirectExchange welcomeDlxExchange() {
+        return new DirectExchange(WELCOME_EMAIL_DLX);
     }
 
     @Bean
-    public Binding welcomeBinding(Queue welcomeQueue, TopicExchange userExchange) {
-        return BindingBuilder.bind(welcomeQueue)
-                .to(userExchange)
-                .with(WELCOME_ROUTING_KEY);
+    public Queue welcomeEmailDeadLetterQueue() {
+        return QueueBuilder.durable(WELCOME_EMAIL_DLQ).build();
+    }
+
+    @Bean
+    public Binding welcomeEmailDlqBinding(Queue welcomeEmailDeadLetterQueue, DirectExchange welcomeDlxExchange) {
+        return BindingBuilder.bind(welcomeEmailDeadLetterQueue)
+                .to(welcomeDlxExchange)
+                .with(WELCOME_EMAIL_DLQ_ROUTING_KEY);
     }
 
     @Bean

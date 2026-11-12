@@ -2,6 +2,12 @@ spring:
   application:
     name: NexoraBank Notification Service
 
+  rabbitmq:
+    listener:
+      simple:
+        prefetch: 10
+        acknowledge-mode: manual
+
   data:
     mongodb:
       uri: ${DB_CONNECTION_STRING:SETME}

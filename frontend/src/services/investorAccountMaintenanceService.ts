@@ -4,9 +4,10 @@ import type {
   InvestorAccountDetail,
   AccountDetailPatchPayload,
   InvestmentsPatchPayload,
+  BackendAccountDetail,
+  BackendAccountHeader,
+  BackendInvestmentRow,
 } from "../types/investorAccountMaintenance";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
 
 function authHeader(): HeadersInit {
   const token = localStorage.getItem("accessToken");
@@ -23,43 +24,6 @@ async function handleResponse<T>(res: Response): Promise<T> {
   }
   return res.json() as Promise<T>;
 }
-
-/* ── Backend shapes ─────────────────────────────────────────────────────────── */
-
-interface BackendAccountHeader {
-  investorAccountId: number;
-  investorId: number;
-  investorTitle: string | null;
-  investorGivenName: string;
-  investorSurname: string;
-  productName: string;
-  totalBalance: number;
-  currency: string;
-  status: "ACTIVE" | "INACTIVE";
-}
-
-interface BackendInvestmentRow {
-  id: number;
-  name: string;
-  strategy: number;
-  balance: number;
-  units: number;
-  price: number;
-  priceDate: string;
-}
-
-interface BackendAccountDetail {
-  fundId: number;
-  fundName: string;
-  productId: number;
-  productName: string;
-  productGroupId: number;
-  productGroupName: string;
-  creationDate: string;
-  startDate: string;
-}
-
-/* ── Mappers ────────────────────────────────────────────────────────────────── */
 
 function mapHeader(raw: BackendAccountHeader): InvestorAccountHeader {
   return {
@@ -100,49 +64,43 @@ function mapAccountDetail(raw: BackendAccountDetail): InvestorAccountDetail {
   };
 }
 
-/* ── Exported API functions ─────────────────────────────────────────────────── */
-
-/** GET header info for the investor account (used to render the page header) */
 export async function getInvestorAccountHeader(
   investorAccountId: string
 ): Promise<InvestorAccountHeader> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor-account/${investorAccountId}/header`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor-account/${investorAccountId}/header`,
     { headers: authHeader() }
   );
   return mapHeader(await handleResponse<BackendAccountHeader>(res));
 }
 
-/** GET /investor-account={id}/investments — Dashboard & Investments tabs */
 export async function getInvestorAccountInvestments(
   investorAccountId: string
 ): Promise<InvestmentRow[]> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor-account/${investorAccountId}/investments`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor-account/${investorAccountId}/investments`,
     { headers: authHeader() }
   );
   const raw = await handleResponse<BackendInvestmentRow[]>(res);
   return raw.map(mapInvestment);
 }
 
-/** GET /investor-account={id}/details — Account tab */
 export async function getInvestorAccountDetail(
   investorAccountId: string
 ): Promise<InvestorAccountDetail> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor-account/${investorAccountId}/details`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor-account/${investorAccountId}/details`,
     { headers: authHeader() }
   );
   return mapAccountDetail(await handleResponse<BackendAccountDetail>(res));
 }
 
-/** PATCH /investor-account={id}/details — Save start date */
 export async function patchInvestorAccountDetail(
   investorAccountId: string,
   payload: AccountDetailPatchPayload
 ): Promise<InvestorAccountDetail> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor-account/${investorAccountId}/details`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor-account/${investorAccountId}/details`,
     {
       method: "PATCH",
       headers: authHeader(),
@@ -152,13 +110,12 @@ export async function patchInvestorAccountDetail(
   return mapAccountDetail(await handleResponse<BackendAccountDetail>(res));
 }
 
-/** PATCH /investor-account={id}/investments — Save strategy values */
 export async function patchInvestorAccountInvestments(
   investorAccountId: string,
   payload: InvestmentsPatchPayload
 ): Promise<InvestmentRow[]> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor-account/${investorAccountId}/investments`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor-account/${investorAccountId}/investments`,
     {
       method: "PATCH",
       headers: authHeader(),
@@ -169,7 +126,6 @@ export async function patchInvestorAccountInvestments(
   return raw.map(mapInvestment);
 }
 
-/** Export investments to CSV */
 export async function exportInvestmentAccountsCSV(
   investorAccountId: string,
   investments: InvestmentRow[],
@@ -203,7 +159,7 @@ export async function deleteInvestorAccountInvestment(
   investmentId: number
 ): Promise<InvestmentRow[]> {
   const res = await fetch(
-    `${API_BASE}/api/v1/customer/investor-account/${investorAccountId}/investments/${investmentId}`,
+    `${import.meta.env.VITE_API_BASE_URL}/customer/investor-account/${investorAccountId}/investments/${investmentId}`,
     { method: "DELETE", headers: authHeader() }
   );
   const raw = await handleResponse<BackendInvestmentRow[]>(res);

@@ -1,5 +1,5 @@
 import { useState, useEffect, forwardRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Sidebar from "../components/layout/Sidebar";
@@ -12,8 +12,16 @@ import {
   patchInvestor,
   exportInvestorAccountsCSV,
 } from "../services/investorMaintenanceService";
-import CalendarIcon from "../components/icons/CalendarIcon";
 import { dateToStr, strToDate } from "../utils/dateUtils";
+import { fmt2 } from "../utils/formatUtils";
+import { DateInput } from "../components/common/DateInput";
+import { CopyableId } from "../components/common/CopyableId";
+import NavigatingRightArrowIcon from "../components/icons/NavigatingRightArrowIcon";
+import SearchIcon from "../components/icons/SearchIcon";
+import EyeOnIcon from "../components/icons/EyeOnIcon";
+import EyeOffIcon from "../components/icons/EyeOffIcon";
+import { DropdownArrowIcon } from "../components/icons/DropdownArrowIcon";
+import { PageError } from "../components/common/PageError";
 
 /* ─── Constants ─────────────────────────────────────────────────── */
 const CONTACT_METHOD_OPTIONS = [
@@ -32,23 +40,10 @@ const GENDER_OPTIONS = [
 ];
 const ROWS_OPTIONS = [5, 10, 20];
 
-/* ─── Helpers ───────────────────────────────────────────────────── */
-function fmtBalance(n: number): string { return n.toFixed(2); }
-
 function buildFullName(inv: InvestorDetail): string {
   const t = inv.title ? inv.title.charAt(0) + inv.title.slice(1).toLowerCase() + ". " : "";
   return `${t}${inv.givenName} ${inv.surname}`;
 }
-
-/* ─── DateInput ─────────────────────────────────────────────────── */
-const DateInput = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }>(
-  ({ hasError, ...props }, ref) => (
-    <div className={styles.dateInputWrap}>
-      <input ref={ref} {...props} className={`${styles.input} ${hasError ? styles.inputError : ""}`} />
-      <span className={styles.calIcon}><CalendarIcon /></span>
-    </div>
-  )
-);
 
 /* ─── Shared components ─────────────────────────────────────────── */
 function StatusBadge({ status }: { status: "ACTIVE" | "INACTIVE" }) {
@@ -56,40 +51,6 @@ function StatusBadge({ status }: { status: "ACTIVE" | "INACTIVE" }) {
     <span className={status === "ACTIVE" ? styles.badgeActive : styles.badgeInactive}>
       {status === "ACTIVE" ? "Active" : "Inactive"}
     </span>
-  );
-}
-
-function CopyableId({ id }: { id: string }) {
-  const [copied, setCopied] = useState(false);
-  const [hovered, setHovered] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard?.writeText(id).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
-
-  return (
-    <div
-      className={styles.investorIdRow}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      Investor {id}
-      {/* Copy button: ẩn mặc định, hiện khi hover */}
-      <button
-        className={styles.copyBtn}
-        onClick={copy}
-        title="Copy ID"
-        style={{ opacity: hovered ? 1 : 0, transition: "opacity 0.15s" }}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <rect x="9" y="9" width="13" height="13" rx="2" />
-          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-        </svg>
-      </button>
-      {copied && <span className={styles.copiedBadge}>Id Copied!</span>}
-    </div>
   );
 }
 
@@ -124,9 +85,7 @@ function SelectField({ value, onChange, options, placeholder, disabled }: {
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      <svg className={styles.selectChevron} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <polyline points="6 9 12 15 18 9" />
-      </svg>
+      <DropdownArrowIcon size={14} className={styles.selectChevron} />
     </div>
   );
 }
@@ -136,17 +95,6 @@ function PageLoader() {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1, color: "#9aa0b0", fontSize: 14 }}>
       Loading…
-    </div>
-  );
-}
-
-function PageError({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: 12 }}>
-      <span style={{ color: "#dc2626", fontSize: 14 }}>{message}</span>
-      <button onClick={onRetry} style={{ padding: "6px 16px", border: "1px solid #d1d5db", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
-        Retry
-      </button>
     </div>
   );
 }
@@ -168,10 +116,10 @@ function InvestorHeader({ investor, activeTab, onTabChange }: {
         <span>{name} ({investor.investorId})</span>
       </div>
       <div className={styles.investorMeta}>
-        <CopyableId id={investor.investorId} />
+        <CopyableId label="Investor" id={investor.investorId} />
         <div className={styles.nameRow}>
           <h1 className={styles.investorName}>{name}</h1>
-          <span className={styles.balanceLabel}>{fmtBalance(investor.totalBalance)} {investor.currency}</span>
+          <span className={styles.balanceLabel}>{fmt2(investor.totalBalance)} {investor.currency}</span>
           {investor.status === "INACTIVE" && <StatusBadge status="INACTIVE" />}
         </div>
       </div>
@@ -201,6 +149,7 @@ function DashboardTab({
   onRetry: () => void;
   investorId: string;           // ← Thêm prop này
 }) {
+  const navigate = useNavigate();
   const [filter, setFilter]       = useState<"ACTIVE" | "ALL">("ACTIVE");
   const [search, setSearch]       = useState("");
   const [page, setPage]           = useState(1);
@@ -232,6 +181,10 @@ function DashboardTab({
     }
   };
 
+  const handleRowClick = (accountId: string | number) => {
+    navigate(`/investor-account/${accountId}`);
+  };
+
   if (loading) return <div className={styles.dashboardScroll}><PageLoader /></div>;
   if (error)   return <div className={styles.dashboardScroll}><PageError message={error} onRetry={onRetry} /></div>;
 
@@ -250,9 +203,7 @@ function DashboardTab({
             <input className={styles.searchInput} placeholder="Enter name or Id"
               value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
             <span className={styles.searchIcon}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+              <SearchIcon />
             </span>
           </div>
           <div className={styles.cardToolbarRight}>
@@ -286,7 +237,12 @@ function DashboardTab({
               {paginated.length === 0 ? (
                 <tr><td colSpan={8} className={styles.emptyCell}>No records found</td></tr>
               ) : paginated.map((acc) => (
-                <tr key={acc.accountId} className={styles.tableRow}>
+                <tr
+                  key={acc.accountId}
+                  className={styles.tableRow}
+                  onClick={() => handleRowClick(acc.accountId)}
+                  style={{ cursor: "pointer" }}
+                >
                   <td>{acc.accountId}</td>
                   <td>
                     <div className={styles.productCell}>
@@ -306,13 +262,11 @@ function DashboardTab({
                   </td>
                   <td>{acc.productType}</td>
                   <td><StatusBadge status={acc.status} /></td>
-                  <td>{fmtBalance(acc.balance)} AUD</td>
-                  <td>{fmtBalance(acc.uncollectedCharges)} AUD</td>
+                  <td>{fmt2(acc.balance)} AUD</td>
+                  <td>{fmt2(acc.uncollectedCharges)} AUD</td>
                   <td>{acc.adviser}</td>
                   <td>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0b0" strokeWidth="2" strokeLinecap="round">
-                      <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
-                    </svg>
+                    <NavigatingRightArrowIcon />
                   </td>
                 </tr>
               ))}
@@ -539,8 +493,8 @@ function InvestorTab({ investor, onInvestorUpdated }: {
                     />
                     <button type="button" className={styles.tfnToggle} onClick={() => setShowTfn(!showTfn)}>
                       {showTfn
-                        ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
-                        : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                        ? <EyeOffIcon size={15} />
+                        : <EyeOnIcon size={15} />
                       }
                     </button>
                   </div>

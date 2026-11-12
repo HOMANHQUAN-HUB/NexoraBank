@@ -18,7 +18,7 @@ function App() {
         <Route path="/investors" element={<PrivateRoute><InvestorsPage></InvestorsPage></PrivateRoute>} />
         <Route path="/investors/add" element={<PrivateRoute><AddNewInvestorPage></AddNewInvestorPage></PrivateRoute>} />
         <Route path="/investors/:id" element={<PrivateRoute><InvestorMaintenancePage /></PrivateRoute>} />
-        <Route path="/investor-accounts/:id" element={<InvestorAccountMaintenancePage />} />
+        <Route path="/investor-account/:id" element={<InvestorAccountMaintenancePage />} />
       </Routes>
     </BrowserRouter>
   );

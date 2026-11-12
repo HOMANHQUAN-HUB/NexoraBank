@@ -12,6 +12,11 @@ export type LoginFormData = {
   password: string;
 };
 
+export type FieldErrors = {
+  username?: string;
+  password?: string;
+};
+
 export type ResetPasswordFormData = {
   newPassword: string;
   confirmPassword: string;
