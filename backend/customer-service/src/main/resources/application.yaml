@@ -5,6 +5,9 @@ spring:
   profiles:
     active: dev
 
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URI:http://localhost:9200}
+
   jpa:
     hibernate:
       ddl-auto: none

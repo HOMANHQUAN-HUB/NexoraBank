@@ -10,6 +10,8 @@ import com.nexora.bank.customer_service.dto.investor.response.InvestorDetailResp
 import com.nexora.bank.customer_service.dto.investor.response.InvestorResponseDto;
 import com.nexora.bank.customer_service.dto.investor.response.OnboardInvestorsResponse;
 import com.nexora.bank.customer_service.enums.common.Status;
+import com.nexora.bank.customer_service.search.InvestorSearchResponse;
+import com.nexora.bank.customer_service.search.InvestorSearchService;
 import com.nexora.bank.customer_service.service.InvestorMaintenanceService;
 import com.nexora.bank.customer_service.service.InvestorService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,6 +21,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -49,6 +52,7 @@ public class InvestorController {
 
     private final InvestorService investorService;
     private final InvestorMaintenanceService investorMaintenanceService;
+    private final InvestorSearchService investorSearchService;
 
     // [GET] /api/v1/customer/investor?...=...&...=...
     @Operation(summary = "Get investors with pagination")
@@ -147,5 +151,35 @@ public class InvestorController {
             @Valid @RequestBody UpdateInvestorRequest request
     ) {
         return ResponseEntity.ok(investorMaintenanceService.updateInvestor(investorId, request));
+    }
+
+    @GetMapping("/search-es")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+    public Page<InvestorSearchResponse> searchElasticsearch(
+            @RequestParam(required = false) String investorName,
+            @RequestParam(required = false) Long investorId,
+            @RequestParam(required = false) Status status,
+            @RequestParam(required = false) Long accountId,
+            @RequestParam(required = false) LocalDate dobFrom,
+            @RequestParam(required = false) LocalDate dobTo,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String postCode,
+            @RequestParam(defaultValue = "false") boolean activeOnly,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        InvestorSearchRequestDto filter = new InvestorSearchRequestDto(
+                investorId, investorName, status, accountId,
+                dobFrom, dobTo, email, postCode, activeOnly
+        );
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("investorId").ascending()
+        );
+
+        return investorSearchService.search(filter, pageable)
+                .map(InvestorSearchResponse::from);
     }
 }

@@ -52,7 +52,7 @@ public class InvestorAddress {
     @OneToOne(fetch = FetchType.LAZY, cascade = {
             CascadeType.PERSIST, CascadeType.MERGE
     })
-    @JoinColumn(name = "investor_id", nullable = false, unique = true)
+    @JoinColumn(name = "investor_id", nullable = false)
     private Investor investor;
 
     @Override

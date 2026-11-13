@@ -9,6 +9,7 @@ import com.nexora.bank.customer_service.entity.investor.InvestorAddress;
 import com.nexora.bank.customer_service.enums.common.Gender;
 import com.nexora.bank.customer_service.enums.investor.ContactMethod;
 import com.nexora.bank.customer_service.enums.investor.Title;
+import com.nexora.bank.customer_service.event.InvestorChangedEvent;
 import com.nexora.bank.customer_service.exception.ResourceNotFoundException;
 import com.nexora.bank.customer_service.repository.investor.InvestorAccountRepository;
 import com.nexora.bank.customer_service.repository.investor.InvestorAddressRepository;
@@ -16,6 +17,7 @@ import com.nexora.bank.customer_service.repository.investor.InvestorRepository;
 import com.nexora.bank.customer_service.service.InvestorMaintenanceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +36,7 @@ public class InvestorMaintenanceServiceImpl implements InvestorMaintenanceServic
     private final InvestorRepository investorRepository;
     private final InvestorAddressRepository investorAddressRepository;
     private final InvestorAccountRepository investorAccountRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     /* ─── GET detail ───────────────────────────────────────────── */
     @Override
@@ -100,6 +103,10 @@ public class InvestorMaintenanceServiceImpl implements InvestorMaintenanceServic
         investorRepository.save(investor);
         investorAddressRepository.save(addr);
         log.info("Updated investor id={}", investorId);
+
+        eventPublisher.publishEvent(
+                new InvestorChangedEvent(investorId)
+        );
 
         return toDetailResponse(investor, addr);
     }

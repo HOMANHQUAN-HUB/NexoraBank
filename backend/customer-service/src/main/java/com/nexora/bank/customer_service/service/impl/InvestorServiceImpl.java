@@ -12,6 +12,7 @@ import com.nexora.bank.customer_service.enums.common.Gender;
 import com.nexora.bank.customer_service.enums.common.Status;
 import com.nexora.bank.customer_service.enums.investor.ContactMethod;
 import com.nexora.bank.customer_service.enums.investor.Title;
+import com.nexora.bank.customer_service.event.InvestorChangedEvent;
 import com.nexora.bank.customer_service.exception.ResourceNotFoundException;
 import com.nexora.bank.customer_service.mapper.investor.InvestorMapper;
 import com.nexora.bank.customer_service.repository.investor.*;
@@ -24,6 +25,7 @@ import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,6 +63,7 @@ public class InvestorServiceImpl implements InvestorService {
     private final ProductRepository productRepository;
     private final InvestmentRepository investmentRepository;
     private final UnitPriceRepository unitPriceRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     // Spring Batch: JobLauncher chạy job, Job là bean investorOnboardingJob khai báo trong
     // InvestorOnboardingBatchConfig. @Qualifier cần thiết nếu context có nhiều Job bean khác.
@@ -136,6 +139,10 @@ public class InvestorServiceImpl implements InvestorService {
         if (!investments.isEmpty()) {
             persistAllocations(investments, account.getId());
         }
+
+        eventPublisher.publishEvent(
+                new InvestorChangedEvent(investor.getId())
+        );
 
         return new CreateInvestorResponse(
                 investor.getId(),

@@ -29,6 +29,7 @@ app:
   email:
     from-email: homanhquan1812@gmail.com
     from-name: NexoraBank
+    api-key: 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
 
 
 gateway:

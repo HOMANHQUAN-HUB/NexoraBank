@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.retry.annotation.Backoff;
@@ -17,8 +18,14 @@ import org.springframework.retry.annotation.Recover;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -29,9 +36,11 @@ import java.time.Instant;
 public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
+    private final RestClient.Builder restClientBuilder;
     private final NotificationLogRepository notificationLogRepository;
     private String fromEmail;
     private String fromName;
+    private String apiKey;
 
     /**
      * Explanation of current @Retryable
@@ -39,6 +48,56 @@ public class EmailServiceImpl implements EmailService {
      * - backoff: First retry waits 2 seconds; second retry waits 2s × 2 = 4 seconds.
      * - retryFor: Retries are triggered only when a MessagingException is thrown.
      */
+    @Retryable(
+            maxAttempts = 3,
+            backoff = @Backoff(delay = 2000, multiplier = 2),
+            retryFor = { RuntimeException.class },
+            noRetryFor = { HttpClientErrorException.class } // 4xx: sai api-key, sender chưa verify... retry vô ích
+    )
+    @Override
+    public void sendWelcomeEmail(String email, String username) {
+        int attempt = currentAttemptNumber();
+
+        log.info("[Thread: {}] Starting to send welcome email to {} (attempt {})",
+                Thread.currentThread().getName(), email, attempt);
+
+        try {
+            RestClient client = restClientBuilder
+                    .baseUrl("https://api.brevo.com/v3")
+                    .defaultHeader("api-key", apiKey)
+                    .build();
+
+            Map<?, ?> response = client.post()
+                    .uri("/smtp/email")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of(
+                            "sender", Map.of("name", fromName, "email", fromEmail),
+                            "to", List.of(Map.of("email", email)),
+                            "subject", "Welcome to NexoraBank",
+                            "htmlContent", buildWelcomeEmailContent(username)
+                    ))
+                    .retrieve()
+                    .body(Map.class);
+
+            log.info("[Thread: {}] Welcome email accepted by Brevo for {} (messageId={})",
+                    Thread.currentThread().getName(), email,
+                    response != null ? response.get("messageId") : null);
+
+            saveLog(email, "SENT", null, attempt);
+
+        } catch (HttpClientErrorException e) {
+            // 4xx: log body của Brevo để biết lý do, không retry
+            log.error("[Thread: {}] Brevo rejected request for {}: {} {}",
+                    Thread.currentThread().getName(), email, e.getStatusCode(), e.getResponseBodyAsString());
+            throw e;
+        } catch (RuntimeException e) {
+            // ResourceAccessException, HttpServerErrorException... -> để Spring Retry retry
+            log.error("[Thread: {}] Failed to send welcome email to {} (attempt {}): {}",
+                    Thread.currentThread().getName(), email, attempt, e.getMessage());
+            throw e;
+        }
+    }
+    /*
     @Retryable(
             maxAttempts = 3,
             backoff = @Backoff(delay = 2000, multiplier = 2),
@@ -72,17 +131,17 @@ public class EmailServiceImpl implements EmailService {
                     Thread.currentThread().getName(), email, e.getMessage());
             throw new RuntimeException("Email sending failed", e);
         } catch (Exception e) {
-            log.error("[Thread: {}] Unexpected error while sending email to {}: {}",
-                    Thread.currentThread().getName(), email, e.getMessage(), e);
-            saveLog(email, "FAILED", e.getMessage(), attempt);
+            log.error("Failed to send email to {}", email, e);
+            throw new RuntimeException("Email sending failed", e);
         }
     }
+     */
 
     @Recover
     public void recoverSendWelcomeEmail(RuntimeException e, String email, String username) {
-        log.error("All retry attempts exhausted. Failed to send welcome email to {}: {}", email, e.getMessage());
-        saveLog(email, "FAILED", e.getMessage(), 3);
-        throw new RuntimeException("Unexpected email error", e);
+        log.error("Giving up on welcome email to {}: {}", email, e.getMessage());
+        saveLog(email, "FAILED", e.getMessage(), currentAttemptNumber());
+        throw new RuntimeException("Email sending failed", e);
     }
 
     private void saveLog(String email, String status, String errorMessage, int attemptCount) {
