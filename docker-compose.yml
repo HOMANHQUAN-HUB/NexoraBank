@@ -6,7 +6,7 @@ networks:
     driver: bridge
 
 services:
-  # Auth & Customers
+  # SQL Server for Auth & Customers
   nexora-sqlserver:
     image: mcr.microsoft.com/mssql/server:latest
     container_name: nexora-sqlserver
@@ -26,7 +26,7 @@ services:
       timeout: 10s
       retries: 5
 
-  # Transactions
+  # Oracle for Transactions
   nexora-oracle:
     image: gvenzl/oracle-free:23-slim
     container_name: nexora-oracle
@@ -48,7 +48,7 @@ services:
       timeout: 10s
       retries: 5
 
-  # Products
+  # PostgreSQL for Products
   nexora-postgresql:
     image: postgres:latest
     container_name: nexora-postgresql
@@ -69,7 +69,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Notifications
+  # MongoDB for Notifications
   nexora-mongo:
     image: mongo:latest
     container_name: nexora-mongo
@@ -90,6 +90,7 @@ services:
       timeout: 5s
       retries: 5
 
+  # RabbitMQ
   nexora-rabbitmq:
     image: rabbitmq:3-management
     container_name: nexora-rabbitmq
@@ -110,6 +111,7 @@ services:
       timeout: 5s
       retries: 5
 
+  # Redis
   nexora-redis:
     image: redis:latest
     container_name: nexora-redis
@@ -126,6 +128,7 @@ services:
       timeout: 5s
       retries: 5
 
+  # Elasticsearch
   nexora-elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
     container_name: nexora-elasticsearch
@@ -140,6 +143,22 @@ services:
     networks:
       - nexora-net
 
+  # Kibana
+  nexora-kibana:
+    image: docker.elastic.co/kibana/kibana:9.2.0
+    container_name: nexora-kibana
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://nexora-elasticsearch:9200
+    depends_on:
+      - nexora-elasticsearch
+    volumes:
+      - kibana_data:/usr/share/kibana/data
+    networks:
+      - nexora-net
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   sqlserver_data:
@@ -148,3 +167,4 @@ volumes:
   redis_data:
   mongo_data:
   elasticsearch_data:
+  kibana_data:
