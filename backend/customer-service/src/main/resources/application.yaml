@@ -33,6 +33,18 @@ spring:
     job:
       enabled: false
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    tags:
+      application: customer-service
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
 app:
   cors:
     allowed-origins:

@@ -46,6 +46,15 @@ spring:
               predicates:
                 - Path=/api/v1/transaction/**
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    tags:
+      application: api-gateway
+
 gateway:
   secret: ${GATEWAY_SECRET:SETME}
 

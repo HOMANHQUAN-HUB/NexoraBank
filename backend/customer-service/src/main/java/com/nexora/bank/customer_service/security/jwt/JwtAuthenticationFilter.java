@@ -58,4 +58,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private boolean isFromGateway(HttpServletRequest request) {
         return gatewaySecret.equals(request.getHeader("X-Gateway-Secret"));
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+
+        return path.equals("/actuator/prometheus")
+                || path.equals("/actuator/health");
+    }
 }

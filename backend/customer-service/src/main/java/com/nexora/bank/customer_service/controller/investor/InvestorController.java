@@ -21,6 +21,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -48,11 +49,19 @@ import static com.nexora.bank.customer_service.common.constants.investor.Investo
 @RequestMapping("/api/v1/customer/investor")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class InvestorController {
 
     private final InvestorService investorService;
     private final InvestorMaintenanceService investorMaintenanceService;
     private final InvestorSearchService investorSearchService;
+
+    @GetMapping("/test-log")
+    public String testLog() {
+        log.info("Customer Service connected to Logstash");
+        log.warn("Testing warning log");
+        return "OK";
+    }
 
     // [GET] /api/v1/customer/investor?...=...&...=...
     @Operation(summary = "Get investors with pagination")
